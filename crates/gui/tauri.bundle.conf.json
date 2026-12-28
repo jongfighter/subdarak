@@ -2,6 +2,9 @@
   "$schema": "https://schema.tauri.app/config/2",
   "bundle": {
     "active": true,
+    "category": "Video",
+    "shortDescription": "영상 자막을 만드는 프로그램 (video subtitle maker)",
+    "longDescription": "영상의 대사를 받아 적고 한국어나 영어로 번역합니다. Transcribes the speech in your videos and translates it into Korean or English, on your own computer.",
     "externalBin": ["binaries/subdarak-cli"],
     "resources": {"../../bundle/out/engine/": "engine/"},
     "windows": {
