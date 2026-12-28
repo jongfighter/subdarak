@@ -1,6 +1,6 @@
 # subdarak 사용 설명서
 
-[English](manual.en.md) · [README로 돌아가기](../README.ko.md)
+[English](manual.en.md) · [README로 돌아가기](../README.md)
 
 창과 터미널 화면의 글은 지금은 한국어만 있습니다. 이 설명서의 **굵은 글씨**는 화면에 보이는 글자 그대로입니다.
 

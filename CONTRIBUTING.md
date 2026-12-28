@@ -7,7 +7,7 @@ Open an [issue](../../issues) with what you did, what happened, your system and 
 
 ## Changing something
 1. For anything bigger than a small fix, open an issue first, so that no work is wasted.
-2. Install [Rust](https://rustup.rs) and what the [README](README.md#build) lists. `cargo build` builds everything, `cargo test` runs the tests.
+2. Install [Rust](https://rustup.rs) and what the [README](README.en.md#build) lists. `cargo build` builds everything, `cargo test` runs the tests.
 3. The window can be looked at without any AI or films: `node crates/gui/dev/preview.mjs`, then open the address it prints. The words you can add to the address are at the top of `crates/gui/dev/bridge.js`.
 4. [AGENTS.md](AGENTS.md) (Korean) has the code rules. In short: keep it simple, one file does one thing and stays under 500 lines, no code for problems that have not happened, one or two tests for each behaviour a user would miss.
 5. A new model usually needs only a description file in `boxes/`, no code.
@@ -24,7 +24,7 @@ What you contribute is published under [MIT-0](LICENSE), like the rest.
 
 ## 고치기
 1. 작은 고침이 아니면 먼저 Issue를 열어 이야기해 주세요. 헛일을 막기 위해서입니다.
-2. [Rust](https://rustup.rs)와 [README](README.ko.md#빌드)에 적힌 것을 깝니다. `cargo build`는 전부 빌드하고, `cargo test`는 시험을 돌립니다.
+2. [Rust](https://rustup.rs)와 [README](README.md#빌드)에 적힌 것을 깝니다. `cargo build`는 전부 빌드하고, `cargo test`는 시험을 돌립니다.
 3. 창은 AI나 영상 없이도 볼 수 있습니다. `node crates/gui/dev/preview.mjs`를 돌리고 나오는 주소를 여세요. 주소 뒤에 붙일 수 있는 낱말은 `crates/gui/dev/bridge.js` 맨 위에 있습니다.
 4. 코드 지침은 [AGENTS.md](AGENTS.md)에 있습니다.
 5. 새 모델은 대개 `boxes/`에 설명서 파일 하나만 더하면 됩니다.

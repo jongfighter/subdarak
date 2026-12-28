@@ -1,6 +1,6 @@
 # subdarak manual
 
-[한국어](manual.ko.md) · [Back to README](../README.md)
+[한국어](manual.ko.md) · [Back to README](../README.en.md)
 
 **The window and the terminal screen are in Korean only for now.** This manual gives each Korean label with its English meaning, like this: **자막 만들기** (make subtitles).
 
