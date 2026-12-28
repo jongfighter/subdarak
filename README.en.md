@@ -2,95 +2,120 @@
 
 [한국어](README.md) | [Manual](docs/manual.en.md)
 
-subdarak is a desktop program that makes subtitles for a folder of videos. It writes down what is said in 30 languages, such as Japanese, English and Chinese, and translates it into Korean or English. Speech recognition and translation both run on your own graphics card, so neither the videos nor what is said in them is sent to a server.
+subdarak is a desktop program that makes subtitles for your videos. Choose a video folder to transcribe speech in 30 languages, such as Japanese, English, and Chinese, and translate it into Korean or English.
 
-![The folder screen with four films chosen](docs/folder.png)
+Finished subtitles are saved next to each video: `video.srt` for the translation and `video.ja.srt` for the spoken language. Both speech recognition and translation run on your own graphics card, so neither your videos nor their dialogue are sent to external servers. You do not need to know anything about AI models. The default settings work right away.
 
-## What it does
+![Folder view with four videos selected](docs/folder.png)
 
-- Makes subtitles for a whole folder or for the films you pick. You can also have only the spoken language written down.
-- Saves the files next to the video: the translation as `film.srt`, the spoken language as `film.ja.srt`.
-- Lets you pause and reorder the work. If you turn the PC off, it continues next time.
-- Reads films with broken sound wherever they can be read, and tells you what is missing if more than a minute is lost.
-- Takes other translation models from Hugging Face: type the name and it is added.
-- Controls subdarak on another PC at home, or shares the films between two PCs.
+## Requirements
 
-## What you need
+Making subtitles requires a computer that meets the minimums below and 7.8 GB of disk space for the models. With lower specs, or with integrated PC graphics only, subtitles cannot be made.
 
-| System | Graphics card and memory |
+| Operating system | Minimum specs |
 |---|---|
-| Windows, 64-bit | A graphics card with 8 GB of its own memory |
-| Debian-based Linux such as Ubuntu 24.04 or newer | A graphics card with 8 GB of its own memory |
-| macOS 13.3 or newer | Apple Silicon with 16 GB of memory |
+| 64-bit Windows | Dedicated graphics card (8 GB of dedicated memory or more) |
+| Debian-based Linux (Ubuntu 24.04 or newer, etc.) | Dedicated graphics card (8 GB of dedicated memory or more) |
+| macOS 13.3 or newer | Apple Silicon, 16 GB of memory or more |
 
-The models take another 7.8 GB of disk space. With less than this, subtitles cannot be made.
+An internet connection is only needed to download the installer and the initial models. All subtitle processing runs locally on your computer.
 
-## Install
+## Installation
 
-Get the file for your system from [Releases](../../releases). The programs are not signed, so Windows and macOS warn you the first time.
+Download the installer for your operating system from [Releases](../../releases). Because the installers are not code-signed, Windows and macOS show a warning the first time you open them.
 
-| System | File | How |
-|---|---|---|
-| Windows | `.exe` | Run it. If a warning appears, press "More info", then "Run anyway". |
-| Linux | `.deb` | `sudo apt install ./subdarak_*.deb` |
-| macOS | `.dmg` | Move the app to Applications, then run `xattr -dr com.apple.quarantine /Applications/subdarak.app` |
+### Windows
 
-## First subtitles
+Run the `.exe` installer. If a warning appears, click "More info", then "Run anyway".
 
-The window is in Korean only for now. The [manual](docs/manual.en.md) gives the meaning of every button.
+### Linux
 
-1. Open subdarak and press **폴더 고르기** (choose a folder). Open the folder with your videos and press **이 폴더 더하기** (add this folder).
-2. Tick the films. If you tick nothing, the whole folder is done.
-3. Press **자막 만들기** (make subtitles).
-4. The first time, 7.8 GB of models must be downloaded. Press **받고 시작** (download and start); the work starts when the download is done.
+Download the `.deb` package and install it from a terminal:
 
-## Models
+```sh
+sudo apt install ./subdarak_*.deb
+```
 
-The models are not part of the installer. subdarak downloads them from Hugging Face when they are first needed.
+### macOS
 
-| Step | Model | Languages | Licence |
-|---|---|---|---|
-| Transcription (default) | [Qwen3-ASR 1.7B](https://huggingface.co/ggml-org/Qwen3-ASR-1.7B-GGUF) | 30, found by itself | Apache-2.0 |
-| Transcription | [Cohere Transcribe 2.0](https://huggingface.co/ggml-org/cohere-transcribe-2.0-GGUF) | 14, you choose | Apache-2.0 |
-| Translation (default) | [PLaMo 3 Translate](https://huggingface.co/pfnet/plamo-3-translate-8b-GGUF) | 20 | PLaMo Community License |
-| Translation | [Index-Translate 9B](https://huggingface.co/IndexTeam/Index-Translate-9B-GGUF) | 30 | Apache-2.0 |
+Open the `.dmg` file, move the app to your Applications folder, and run this command in Terminal:
 
-> [!IMPORTANT]
-> The default translation model is PLaMo by Preferred Networks (Built with PLaMo). It is free for personal use. Business use needs registration with Preferred Networks, and companies with more than 1 billion yen of yearly sales need a contract. The terms are in the [PLaMo Community License](https://plamo.preferredai.jp/info/plamo-community-license-en).
+```sh
+xattr -dr com.apple.quarantine /Applications/subdarak.app
+```
+
+## Making your first subtitles
+
+The window is currently in Korean only. The [manual](docs/manual.en.md) lists the English meaning of every button.
+
+1. Open subdarak and click **폴더 고르기** (choose a folder). Navigate into your video folder and click **이 폴더 더하기** (add this folder).
+2. Select the videos you want to subtitle. If you select nothing, subdarak processes the entire folder.
+3. Click **자막 만들기** (make subtitles).
+4. The first time, 7.8 GB of default models must be downloaded. Click **받고 시작** (download and start) in the prompt, and subdarak starts working as soon as the download finishes.
+
+Detailed settings and troubleshooting are covered in the [manual](docs/manual.en.md).
+
+## Key features
+
+- Process a whole folder or selected videos at once. You can also transcribe spoken-language subtitles without translating.
+- Pause jobs or reorder the queue at any time. Even if you shut down your computer, subdarak picks up where it left off next time.
+- For videos with damaged audio, subdarak still subtitles every readable section and reports how much is missing if more than a minute is lost.
+- Add other Hugging Face translation models simply by entering their names.
+- Control subdarak on another computer on your home network, or split videos across two computers.
 
 ## Good to know
 
-- The subtitles are made by generative AI and can be wrong.
-- Use it only for videos you have the right to watch. Publishing or sharing the subtitles without the rights holder's permission can infringe copyright.
-- What is sent between PCs is not encrypted. This function is off at first; turn it on only in your home network.
+- The graphical window and terminal interface are currently in Korean only.
+- Subtitles are generated by AI and may contain mistakes.
+- Use subdarak only with videos you have the right to watch. Publishing or sharing subtitles without the rights holder's permission may infringe copyright.
+- Traffic sent between computers is not encrypted. Remote control is off by default; enable it only on your home network.
 
-## Build
+## Models
 
-Install [Rust](https://rustup.rs), then run this in the repository folder:
+The models are not bundled with the installer; subdarak downloads them from Hugging Face on first use. Unless you change them, subdarak automatically uses the default transcription and translation models.
 
+| Stage | Model | Languages | License |
+|---|---|---|---|
+| Transcription (default) | [Qwen3-ASR 1.7B](https://huggingface.co/ggml-org/Qwen3-ASR-1.7B-GGUF) | 30 (auto-detect) | Apache-2.0 |
+| Transcription | [Cohere Transcribe 2.0](https://huggingface.co/ggml-org/cohere-transcribe-2.0-GGUF) | 14 (manual selection) | Apache-2.0 |
+| Translation (default) | [PLaMo 3 Translate](https://huggingface.co/pfnet/plamo-3-translate-8b-GGUF) | 20 | PLaMo Community License |
+| Translation | [Index-Translate 9B](https://huggingface.co/IndexTeam/Index-Translate-9B-GGUF) | 30 | Apache-2.0 |
+
+To translate the remaining 10 languages, switch to Index-Translate 9B in Settings.
+
+> [!IMPORTANT]
+> The default translation model, PLaMo (Built with PLaMo), is free for personal use, but business use requires registration with Preferred Networks. Companies with annual revenue exceeding 1 billion yen must enter a separate contract with Preferred Networks. See the [PLaMo Community License](https://plamo.preferredai.jp/info/plamo-community-license-en) for full terms.
+
+## For developers
+
+### Build
+
+Install [Rust](https://rustup.rs), then run these commands in the repository directory:
+
+```sh
+cargo build                 # build everything
+cargo run -p gui            # launch the window (run cargo build first)
+cargo run -p app            # launch the terminal interface
 ```
-cargo build                 # everything
-cargo run -p gui            # window (run cargo build first)
-cargo run -p app            # terminal screen
-```
 
-Linux needs some packages first:
+On Linux, install the required packages first:
 
-```
+```sh
 sudo apt install build-essential libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libxdo-dev libssl-dev
 ```
 
-A build of your own looks for `ffmpeg`, and for `llama-server` and `llama` from [llama.cpp](https://github.com/ggml-org/llama.cpp) (b13718 or newer), on the `PATH`.
+When running from a source build, subdarak looks for `ffmpeg`, along with `llama-server` and `llama` from [llama.cpp](https://github.com/ggml-org/llama.cpp) (b13718 or newer), on your `PATH`.
 
-## Taking part
+### Contributing
 
-Tell us about bugs and ideas in [Issues](../../issues), in English or Korean. Before changing code, read [CONTRIBUTING.md](CONTRIBUTING.md) and the code rules in [AGENTS.md](AGENTS.md) (Korean).
+Report bugs or suggest features in [Issues](../../issues), in English or Korean. Before making code changes, please read [CONTRIBUTING.md](CONTRIBUTING.md) and the code guidelines in [AGENTS.md](AGENTS.md) (Korean).
 
-## Licence
+## License
 
-The code in this repository is [MIT-0](LICENSE): use it as you like, without naming the source. What comes with it in the installers keeps its own licence.
+The code in this repository is licensed under [MIT-0](LICENSE). You may use it freely without attribution. Third-party programs and libraries bundled in the installers remain under their own licenses:
 
-- [llama.cpp](https://github.com/ggml-org/llama.cpp) and the voice activity model [Silero VAD](https://github.com/snakers4/silero-vad): MIT
-- [ffmpeg](https://ffmpeg.org) 9.1: LGPL 2.1. Only in the Windows and macOS installers; its source is published beside them in every release.
-- Rust crates: MIT, Apache-2.0 and similar. All licence texts are in `engine/licenses/THIRD-PARTY.txt` in the installed folder.
-- `msvcp140.dll`, `vcruntime140.dll` and `vcruntime140_1.dll`: under Microsoft's terms. Do not modify them or pass them on separately.
+- [llama.cpp](https://github.com/ggml-org/llama.cpp): MIT
+- Voice Activity Detection (VAD) model [Silero VAD](https://github.com/snakers4/silero-vad): MIT
+- [ffmpeg](https://ffmpeg.org) 9.1: LGPL 2.1. Included in the Windows and macOS installers only; its source code is provided alongside each release.
+- Rust crates: MIT, Apache-2.0, and similar licenses. Full license texts are in `engine/licenses/THIRD-PARTY.txt` inside the installation folder.
+- `msvcp140.dll`, `vcruntime140.dll`, `vcruntime140_1.dll`: subject to Microsoft's license terms. Do not modify or redistribute these files separately.
