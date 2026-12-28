@@ -1,0 +1,24 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "bundle": {
+    "active": true,
+    "externalBin": ["binaries/subdarak-cli"],
+    "resources": {"../../bundle/out/engine/": "engine/"},
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "installerHooks": "../../bundle/installer-hooks.nsh",
+        "languages": ["Korean"]
+      }
+    },
+    "linux": {
+      "deb": {
+        "depends": ["ffmpeg", "libvulkan1", "libgomp1", "libssl3t64", "mesa-vulkan-drivers"]
+      }
+    },
+    "macOS": {
+      "signingIdentity": "-",
+      "minimumSystemVersion": "13.3"
+    }
+  }
+}

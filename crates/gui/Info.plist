@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0">
+<dict>
+  <key>NSLocalNetworkUsageDescription</key>
+  <string>같은 네트워크의 PC를 찾아 자막 작업을 제어합니다.</string>
+</dict>
+</plist>

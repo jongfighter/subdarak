@@ -1,0 +1,51 @@
+# 상자 설명서: 번역 (PLaMo 2B). 지시를 받지 않는 모델이라 지시문에 {style} 이 없다.
+kind = "translate"    # 하는 일
+engine = "llama.cpp"
+title = "빠른 번역"
+about = "더 빨리 끝나고 조금 덜 정확합니다. 회사 일에 쓰려면 만든 곳에 등록해야 합니다."
+maker = "Preferred Networks"
+licence = "PLaMo Community License (plamo.preferredai.jp/info/plamo-community-license-en)"
+page = "https://huggingface.co/mradermacher/plamo-3-translate-2b-GGUF"
+card_gb = 8  # 이 그래픽카드 메모리부터
+model = { repo = "mradermacher/plamo-3-translate-2b-GGUF", file = "plamo-3-translate-2b.Q8_0.gguf", size = 3061859360 }
+memory_gb = 3.6       # 카드에서 쓰는 메모리
+targets = ["ko", "en"]  # 번역할 말로 고를 수 있는 것
+parallel = 6          # 동시에 묻는 요청 수
+context = 24576       # 여섯 요청이 함께 쓰는 길이
+kv_unified = true     # 여섯 요청이 길이를 나눠 쓴다
+max_tokens = 2048     # 한 번에 받을 답 길이
+batch = 30            # 한 번에 보내는 줄 수
+temperature = 0.0
+seed = 42
+top_k = 20
+top_p = 0.95
+stop = ["<|plamo:tag|>"]  # 답이 끝나는 표시
+
+# 파일에 든 양식으로는 엔진이 켜지지 않아, 보낸 글을 그대로 넘긴다.
+chat_template = '{% for m in messages %}{{ m.content }}{% endfor %}'
+
+# 모델의 표시만으로 된 지시문. 줄바꿈 없이 한 줄이어야 한다.
+prompt = '<|plamo:tag|>dataset<|plamo:msg|>translation<|plamo:tag|>input{source_language}<|plamo:msg|>{source_text}<|plamo:tag|>output{target_language}<|plamo:msg|>'
+
+[languages]           # ISO 부호 = 지시문에 넣는 표시. 만든 곳이 적은 말만.
+auto = ""             # 말을 모르는 자막은 말을 알리지 않는다
+ar = "<|plamo:key|>lang<|plamo:val|>ar"
+de = "<|plamo:key|>lang<|plamo:val|>de"
+en = "<|plamo:key|>lang<|plamo:val|>en"
+es = "<|plamo:key|>lang<|plamo:val|>es"
+fa = "<|plamo:key|>lang<|plamo:val|>fa"
+fil = "<|plamo:key|>lang<|plamo:val|>tl"
+fr = "<|plamo:key|>lang<|plamo:val|>fr"
+hi = "<|plamo:key|>lang<|plamo:val|>hi"
+hu = "<|plamo:key|>lang<|plamo:val|>hu"
+id = "<|plamo:key|>lang<|plamo:val|>id"
+it = "<|plamo:key|>lang<|plamo:val|>it"
+ja = "<|plamo:key|>lang<|plamo:val|>ja"
+ko = "<|plamo:key|>lang<|plamo:val|>ko"
+ms = "<|plamo:key|>lang<|plamo:val|>ms"
+nl = "<|plamo:key|>lang<|plamo:val|>nl"
+pl = "<|plamo:key|>lang<|plamo:val|>pl"
+ru = "<|plamo:key|>lang<|plamo:val|>ru"
+th = "<|plamo:key|>lang<|plamo:val|>th"
+vi = "<|plamo:key|>lang<|plamo:val|>vi"
+zh = "<|plamo:key|>lang<|plamo:val|>zh-hans"

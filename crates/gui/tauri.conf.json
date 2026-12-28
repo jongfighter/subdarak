@@ -1,0 +1,24 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "subdarak",
+  "version": "0.1.0",
+  "identifier": "local.subdarak",
+  "build": {
+    "frontendDist": "ui"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "security": {
+      "capabilities": [
+        { "identifier": "main", "windows": ["main"], "permissions": ["core:event:allow-listen"] }
+      ]
+    },
+    "windows": [
+      { "title": "subdarak", "width": 1180, "height": 720, "minWidth": 800, "minHeight": 560 }
+    ]
+  },
+  "bundle": {
+    "active": false,
+    "icon": ["icons/icon.png", "icons/icon.ico"]
+  }
+}

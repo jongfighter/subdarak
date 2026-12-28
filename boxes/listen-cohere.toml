@@ -1,0 +1,36 @@
+# 상자 설명서: 듣기 (말을 골라 주는 정확한 것). TOML 은 한글 키를 그대로 못 써서 키는 영어다.
+kind = "listen"       # 하는 일
+engine = "llama.cpp"
+title = "정확한 전사"
+about = "가장 정확합니다. 영상에서 쓰는 말을 골라야 합니다. 14가지 말."
+maker = "Cohere"
+licence = "Apache-2.0"
+page = "https://huggingface.co/ggml-org/cohere-transcribe-2.0-GGUF"
+card_gb = 8  # 이 그래픽카드 메모리부터
+model = { repo = "ggml-org/cohere-transcribe-2.0-GGUF", file = "cohere-transcribe-2.0-Q8_0.gguf", size = 160930880 }
+sound_model = { repo = "ggml-org/cohere-transcribe-2.0-GGUF", file = "mmproj-cohere-transcribe-2.0-Q8_0.gguf", size = 2105130240 }
+memory_gb = 3.0       # 카드에서 쓰는 메모리
+kv_unified = true
+parallel = 8          # 동시에 받아쓰는 조각 수
+context = 16384       # 동시에 받아쓰는 조각이 함께 쓴다
+max_tokens = 400      # 조각 하나의 답 길이
+# 먼저 하는 말. {language} 에 아래 표의 이름이 들어간다. clean 은 군말과 되풀이를 빼고 적는다.
+system = "<|clean|><|{language}|>"
+# 이 초 안에 이어지는 조각은 이만큼까지 붙여 한 번 더 듣는다
+join = { gap = 1.0, most = 20.0 }
+
+[languages]           # ISO 부호 = 모델이 아는 이름. auto 가 없다: 말을 알아보지 못한다
+ar = "ar"
+de = "de"
+el = "el"
+en = "en"
+es = "es"
+fr = "fr"
+it = "it"
+ja = "ja"
+ko = "ko"
+nl = "nl"
+pl = "pl"
+pt = "pt"
+vi = "vi"
+zh = "zh"

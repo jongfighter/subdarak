@@ -1,0 +1,97 @@
+# 손으로 누르면 설치 파일만 만든다(Actions 의 결과물). `v0.1.0` 같은 꼬리표를 올리면 릴리스로 낸다.
+name: release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 만들 설치 파일
+        type: choice
+        default: all
+        options: [all, deb, nsis, dmg]
+permissions:
+  contents: write
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        bundle: ${{ fromJSON((inputs.only || 'all') == 'all' && '["deb","nsis","dmg"]' || format('["{0}"]', inputs.only)) }}
+    runs-on: ${{ fromJSON('{"deb":"ubuntu-24.04","nsis":"windows-2025","dmg":"macos-15"}')[matrix.bundle] }}
+    env:
+      CARGO_BUILD_JOBS: 4
+      TARGET: ${{ fromJSON('{"deb":"x86_64-unknown-linux-gnu","nsis":"x86_64-pc-windows-msvc","dmg":"aarch64-apple-darwin"}')[matrix.bundle] }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libwebkit2gtk-4.1-dev libayatana-appindicator3-dev libgtk-3-dev librsvg2-dev libxdo-dev libssl-dev patchelf
+      - uses: Swatinem/rust-cache@v2
+      - name: Windows 정적 런타임
+        if: runner.os == 'Windows'
+        shell: bash
+        run: echo 'RUSTFLAGS=-C target-feature=+crt-static' >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        if: runner.os != 'Linux'
+        with:
+          path: bundle/work/ffmpeg-built-*
+          key: ffmpeg-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('bundle/fetch.sh', 'bundle/ffmpeg.sh') }}
+      - name: 엔진과 ffmpeg
+        shell: bash
+        run: bash bundle/fetch.sh
+      - name: 본체
+        shell: bash
+        run: |
+          cargo build --release -p app --target $TARGET -j 4
+          mkdir -p crates/gui/binaries
+          suffix=''
+          if [[ "$RUNNER_OS" == Windows ]]; then suffix=.exe; fi
+          cp "target/$TARGET/release/subdarak-cli$suffix" "crates/gui/binaries/subdarak-cli-$TARGET$suffix"
+      - name: 설치 파일
+        working-directory: crates/gui
+        shell: bash
+        run: npx --yes @tauri-apps/cli@2 build --target $TARGET --config tauri.bundle.conf.json --bundles ${{ matrix.bundle }} -- --jobs 4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-${{ matrix.bundle }}
+          path: |
+            target/${{ env.TARGET }}/release/bundle/${{ matrix.bundle }}/*.deb
+            target/${{ env.TARGET }}/release/bundle/${{ matrix.bundle }}/*-setup.exe
+            target/${{ env.TARGET }}/release/bundle/${{ matrix.bundle }}/*.dmg
+          if-no-files-found: error
+  publish:
+    if: github.ref_type == 'tag'
+    needs: package
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: installer-*
+          path: installers
+          merge-multiple: true
+      - name: 릴리스
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          curl -fsSL -o installers/ffmpeg-9.1.tar.xz https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz
+          cat > /tmp/release-notes.md <<'NOTES'
+          **Windows** `.exe`, **Linux** `.deb`, **macOS** (Apple Silicon) `.dmg`. You need a graphics card with 8 GB of its own memory, or a Mac with 16 GB. The programs are not signed:
+          - Windows: if a warning appears, press "More info", then "Run anyway".
+          - macOS: move the app to Applications, then run `xattr -dr com.apple.quarantine /Applications/subdarak.app`
+
+          The Windows and macOS installers contain ffmpeg 9.1 (LGPL 2.1). Its source is `ffmpeg-9.1.tar.xz` below; how it was built is in `bundle/ffmpeg.sh` and `bundle/fetch.sh`.
+
+          ---
+
+          메모리 8GB 이상의 외장 그래픽카드(맥은 메모리 16GB 이상)가 필요합니다. 서명하지 않은 프로그램입니다.
+          - Windows: 실행 경고가 나오면 **추가 정보**, **실행**을 누릅니다.
+          - macOS: 앱을 응용 프로그램으로 옮긴 뒤 `xattr -dr com.apple.quarantine /Applications/subdarak.app`
+
+          Windows와 macOS 설치 파일에는 ffmpeg 9.1(LGPL 2.1)이 들어 있습니다. 원본은 아래 `ffmpeg-9.1.tar.xz`, 빌드한 방법은 `bundle/ffmpeg.sh`와 `bundle/fetch.sh`에 있습니다.
+          NOTES
+          gh release create "$RELEASE_TAG" installers/* --verify-tag --title "subdarak $RELEASE_TAG" --notes-file /tmp/release-notes.md

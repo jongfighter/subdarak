@@ -1,0 +1,16 @@
+[package]
+name = "media"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+contract = { path = "../contract" }
+dirs = "7"
+encoding_rs = "0.8"
+ports = { path = "../ports" }
+tokio = { version = "1.55.0", features = ["io-util", "process", "rt"] }
+unicode-normalization = "0.1"
+
+[dev-dependencies]
+tokio = { version = "1.55.0", features = ["macros", "rt-multi-thread"] }

@@ -1,0 +1,9 @@
+[package]
+name = "ports"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+contract = { path = "../contract" }
+serde = { version = "1.0.230", features = ["derive"] }

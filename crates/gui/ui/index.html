@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>자막 만들기</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="ai.css">
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <nav aria-label="보기">
+    <div id="several" hidden>
+      <h2>PC</h2>
+      <div id="pcs"></div>
+    </div>
+    <div id="controls" hidden>
+      <button id="works">하는 일<b></b></button>
+      <button id="problems" class="bad" hidden>문제<b></b></button>
+      <h2>폴더</h2>
+      <div id="folders"></div>
+      <button class="quiet" id="add">폴더 더하기</button>
+      <button class="quiet" id="settings">설정</button>
+    </div>
+  </nav>
+  <main>
+    <div id="current" hidden><b class="clip">이 PC</b><small></small></div>
+    <aside id="knock" hidden>
+      <span></span><strong></strong><button class="go">허용</button>
+    </aside>
+    <aside id="error" role="alert" hidden>
+      <span></span><button>닫기</button>
+    </aside>
+    <div id="fetch" hidden>
+      <div>
+        <b></b>
+        <small class="bad" role="alert" hidden></small>
+        <progress aria-label="AI 받기" hidden></progress>
+      </div>
+      <button></button>
+    </div>
+    <section id="startup" class="empty">
+      <h1>subdarak을 켜는 중입니다</h1>
+      <strong id="number" hidden></strong>
+      <p></p>
+      <button class="go" hidden>다시 연결</button>
+    </section>
+    <section id="first" class="empty" hidden>
+      <div id="can">
+        <h1>영상이 있는 폴더를 고르세요</h1>
+        <p>폴더를 고르면 그 안의 영상이 보입니다.<br>영상을 골라 누르면 영상 옆에 자막 파일이 생깁니다.</p>
+        <button class="go">폴더 고르기</button>
+      </div>
+      <div id="cannot" hidden>
+        <h1>자막을 만들 수 없는 PC입니다</h1>
+        <p></p>
+        <span>다른 PC에서 만들고 여기서 다룰 수는 있습니다.</span>
+        <button>고급 설정 열기</button>
+      </div>
+    </section>
+    <section id="folder" hidden>
+      <header>
+        <button class="quiet" id="up" hidden>위로</button>
+        <h1 class="clip"></h1><p></p>
+        <button id="mark">모두 고르기</button>
+      </header>
+      <p id="unfit-note" class="bad" hidden></p>
+      <div class="order">
+        <b id="selected"></b>
+        <div class="seg" role="group" aria-label="할 일">
+          <label><input type="radio" name="todo" value="listen translate" checked><span>전사와 번역</span></label>
+          <label><input type="radio" name="todo" value="listen"><span>전사만</span></label>
+          <label><input type="radio" name="todo" value="translate"><span>번역만</span></label>
+        </div>
+        <div class="pairs">
+          <label class="listen-model" for="listen-model">전사 (말을 글로)</label>
+          <select class="listen-model" id="listen-model"></select>
+          <label class="spoken" for="from">영상에서 쓰는 말</label>
+          <select class="spoken" id="from"></select>
+          <p id="only" hidden></p>
+          <label class="translate-model" for="translate-model">번역</label>
+          <select class="translate-model" id="translate-model"></select>
+          <label class="into" for="to">번역할 말</label>
+          <select class="into" id="to"></select>
+        </div>
+        <label><input type="checkbox" id="redo"> 이미 된 것도 다시</label>
+        <button class="go" id="order">자막 만들기</button>
+      </div>
+      <div class="list" aria-label="폴더 안의 영상"></div>
+    </section>
+    <section id="queue" hidden>
+      <header><h1></h1><p></p></header>
+      <div class="list" aria-label="작업 목록"></div>
+    </section>
+    <section id="picker" hidden>
+      <header><h1>폴더 고르기</h1><p></p></header>
+      <div class="crumb clip"></div>
+      <div class="list" aria-label="디스크와 폴더"></div>
+      <footer><button>취소</button><button class="go">이 폴더 더하기</button></footer>
+    </section>
+    <section id="preferences" hidden>
+      <header><h1>설정</h1></header>
+      <div class="options">
+        <label>처음 보이는 번역할 말 <select id="language"></select></label>
+        <label>영상에서 쓰는 말 <select id="spoken"></select></label>
+        <div id="games" hidden><label><input id="yield-card" type="checkbox"> 게임을 하는 동안 쉬기</label></div>
+        <div id="ai" hidden>
+          <h2>AI 모델</h2>
+          <p>자막은 생성형 AI가 만듭니다. 틀릴 수 있습니다.</p>
+          <p id="ai-unfit" class="bad" hidden></p>
+          <div id="cards"></div>
+          <form id="add-model">
+            <label for="model-name">다른 번역 AI 쓰기</label>
+            <div><input id="model-name" placeholder="만든이/모델이름" autocomplete="off" spellcheck="false" required><button>받고 쓰기</button></div>
+            <small>Hugging Face에 있는 GGUF 모델의 이름이나 주소를 적습니다. 그래픽카드에 맞는 파일을 골라 받습니다.</small>
+            <small class="bad" role="alert" hidden></small>
+          </form>
+        </div>
+        <h2>폴더</h2>
+        <div id="paths"></div>
+        <button class="quiet" id="more">폴더 더하기</button>
+        <p id="tray" hidden></p>
+        <details id="advanced">
+          <summary>고급 설정</summary>
+          <h2>번역 지시</h2>
+          <p id="no-instructions" hidden>지금 고른 번역 AI는 번역 지시를 쓰지 않습니다. 쓰려면 지시를 따르는 번역으로 바꾸세요.</p>
+          <form id="instructions">
+            <p>번역하는 AI에게 부탁하는 글입니다. 바꾸고 싶을 때만 고치세요. 일본어를 한국어로 옮길 때 뚜렷한 존댓말과 반말은 원래 말을 따릅니다.</p>
+            <textarea aria-label="번역 지시" rows="4"></textarea>
+            <div><button class="save" disabled>저장</button> <button type="button">기본으로 되돌리기</button></div>
+          </form>
+          <h2>여러 PC 쓰기</h2>
+          <label><input id="remote" type="checkbox"> 다른 PC에서 제어</label> <small id="port"></small>
+          <p id="nas" hidden>PC를 켜면 로그인하지 않아도 subdarak이 뒤에서 켜집니다. 그때는 NAS 폴더를 열지 못합니다.</p>
+          <div id="allowed" hidden>
+            <h3>허용한 기기</h3>
+            <div id="devices"></div>
+          </div>
+          <h3>다른 PC 다루기</h3>
+          <div id="found"></div>
+          <form id="address">
+            <input aria-label="PC 주소" placeholder="주소 또는 주소:포트" required>
+            <button>연결</button>
+          </form>
+          <div id="sharing" hidden>
+            <h3>일을 나눌 PC</h3>
+            <p>표시한 PC의 그래픽카드를 빌려 영상을 한 편씩 맡깁니다. 그 PC에서 ‘다른 PC에서 제어’를 켜고 AI를 받아 두세요.</p>
+            <div id="helpers"></div>
+          </div>
+          <h2>파일 위치</h2>
+          <div id="tools"></div>
+        </details>
+      </div>
+    </section>
+  </main>
+  <div class="band">
+    <div><div class="title">연결 중</div><small></small></div>
+    <div class="big" hidden>
+      <span>전사</span><div class="lane listen"><i></i></div><span id="heard"></span>
+      <span>번역</span><div class="lane translate"><i></i></div><span id="translated"></span>
+    </div>
+    <div class="acts">
+      <button id="quiet-all" hidden>모두 일시정지</button>
+      <button id="control" hidden></button>
+    </div>
+    <div class="shared" hidden></div>
+  </div>
+  <dialog id="question" aria-labelledby="question-title">
+    <h2 id="question-title">자막을 만들 AI를 받아야 합니다</h2>
+    <div class="wanted"></div>
+    <p></p>
+    <p></p>
+    <form method="dialog"><button value="">취소</button><button class="go" value="yes">받고 시작</button></form>
+  </dialog>
+  <template id="film">
+    <div class="row">
+      <span></span><span class="name clip"></span>
+      <div class="lanes">
+        <div class="lane listen"><i></i></div>
+        <div class="lane translate"><i></i></div>
+      </div>
+      <span class="status"></span><div class="actions"></div>
+    </div>
+  </template>
+</body>
+</html>

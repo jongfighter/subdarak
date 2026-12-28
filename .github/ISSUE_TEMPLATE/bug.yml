@@ -1,0 +1,27 @@
+name: 문제 · Problem
+description: 안 되거나 이상한 것을 알려 주세요. · Something does not work.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        영상 이름과 영상에서 하는 말은 적지 마세요. 한국어와 영어 모두 됩니다.
+        Please leave out film names and what is said in them. Korean and English are both fine.
+  - type: textarea
+    id: what
+    attributes:
+      label: 무엇을 했고 어떻게 됐나요? · What did you do, and what happened?
+      description: 창에 나온 까닭이 있으면 그대로 옮겨 주세요. · Copy the reason shown in the window, if any.
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: 시스템과 그래픽카드 · System and graphics card
+      placeholder: Windows 11, RTX 3060 12GB
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: subdarak 판 · Version
+      placeholder: v0.1.0

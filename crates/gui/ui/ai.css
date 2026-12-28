@@ -1,0 +1,111 @@
+/* AI 를 받는 칸과 묻는 창, 설정의 카드와 고급 설정 */
+#fetch {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 14px var(--gutter) 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--pick);
+  font-variant-numeric: tabular-nums;
+}
+#fetch > div { flex: 1; min-width: 0 }
+#fetch small { display: block; white-space: pre-line; overflow-wrap: anywhere }
+main.offline #fetch { display: none }
+progress {
+  display: block;
+  margin-top: 8px;
+  width: 100%;
+  height: 7px;
+  appearance: none;
+  border: 0;
+  border-radius: 4px;
+  overflow: hidden;
+}
+progress::-webkit-progress-bar { background: var(--panel) }
+progress::-webkit-progress-value { background: var(--listen) }
+
+dialog {
+  width: min(460px, calc(100vw - 48px));
+  padding: 22px 24px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--ink);
+}
+dialog::backdrop { background: rgb(0 0 0 / .45) }
+dialog h2 { margin: 0; font-size: 18px }
+dialog p { color: var(--ink); word-break: keep-all }
+dialog p + p { color: var(--soft); margin-top: 2px }
+dialog form { justify-content: flex-end; gap: 6px; margin: 18px 0 0 }
+.wanted {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 6px 16px;
+  margin: 16px 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--pick);
+  font-variant-numeric: tabular-nums;
+}
+.wanted b { font-weight: 600 }
+.wanted small { display: block; color: var(--soft); word-break: keep-all; overflow-wrap: anywhere }
+
+.options h3 { margin: 14px 0 4px; font-size: 13px; color: var(--soft) }
+.card {
+  display: grid;
+  grid-template-columns: minmax(120px, 160px) minmax(0, 1fr) 52px 184px;
+  gap: 2px 12px;
+  align-items: center;
+  max-width: 860px;
+  margin-bottom: 6px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.card.using { border-color: var(--listen) }
+.card b { overflow-wrap: anywhere }
+.card p { word-break: keep-all; overflow-wrap: anywhere }
+.card > span { text-align: right; font-variant-numeric: tabular-nums }
+.card.dim b, .card.dim > span { color: var(--soft) }
+.state { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px 6px }
+.state span:empty { display: none }
+.state span { text-align: right; word-break: keep-all; font-variant-numeric: tabular-nums }
+.card.using .state span { color: var(--listen); font-weight: 600 }
+.state button { padding: 3px 10px }
+.card > small, .card details { grid-column: 1 / -1 }
+.card > small { white-space: pre-line; overflow-wrap: anywhere }
+.card details { font-size: 12px; color: var(--soft) }
+.card summary { width: max-content; cursor: pointer }
+dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 12px; margin: 4px 0 0 }
+dd { margin: 0; overflow-wrap: anywhere; user-select: text }
+
+#add-model { display: block; max-width: 860px; margin: 12px 0 0 }
+#add-model label { display: block; font-size: 13px; font-weight: 600; color: var(--soft); cursor: auto }
+#add-model div { display: flex; gap: 8px; margin: 4px 0 }
+#add-model button { min-width: 92px }
+#add-model small { display: block; word-break: keep-all; overflow-wrap: anywhere }
+
+#advanced { max-width: 860px; margin-top: 22px; border-top: 1px solid var(--line) }
+#advanced > summary { padding: 12px 0; font-weight: 600; cursor: pointer }
+#advanced > summary + h2 { margin-top: 0; border-top: 0; padding-top: 0 }
+#instructions { display: block }
+#instructions textarea {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+  padding: 8px 10px;
+  font: inherit;
+  color: inherit;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  resize: vertical;
+}
+#found .pc { display: flex; gap: 10px; align-items: baseline; margin-bottom: 4px }
+#address input { flex: none; width: 240px }
+#choose-models + small { white-space: nowrap }
+@media (max-width: 890px) {
+  .card { grid-template-columns: minmax(0, 1fr) 52px 184px }
+  .card > p { grid-column: 1 / -1; grid-row: 2 }
+}

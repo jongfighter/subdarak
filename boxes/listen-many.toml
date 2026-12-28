@@ -1,0 +1,54 @@
+# 상자 설명서: 듣기 (여러 말). TOML 은 한글 키를 그대로 못 써서 키는 영어다.
+kind = "listen"       # 하는 일
+engine = "llama.cpp"
+title = "여러 언어 전사"
+about = "일본어, 영어, 한국어 등 30가지 말을 알아듣습니다."
+maker = "Qwen"
+licence = "Apache-2.0"
+page = "https://huggingface.co/ggml-org/Qwen3-ASR-1.7B-GGUF"
+card_gb = 8  # 이 그래픽카드 메모리부터
+recommended = true
+model = { repo = "ggml-org/Qwen3-ASR-1.7B-GGUF", file = "Qwen3-ASR-1.7B-Q8_0.gguf", size = 2165035232 }
+sound_model = { repo = "ggml-org/Qwen3-ASR-1.7B-GGUF", file = "mmproj-Qwen3-ASR-1.7B-Q8_0.gguf", size = 355709376 }
+memory_gb = 3.7       # 카드에서 쓰는 메모리
+parallel = 8          # 동시에 받아쓰는 조각 수
+context = 8192        # 조각마다 1024토큰
+max_tokens = 400      # 조각 하나의 답 길이
+# 답이 이렇게 시작하게 해 준다. {language} 에 아래 표의 이름이 들어간다.
+answer_start = "language {language}<asr_text>"
+text_marker = "<asr_text>"  # 이 뒤가 받아쓴 글
+# 이 초 안에 이어지는 조각은 이만큼까지 붙여 한 번 더 듣는다
+join = { gap = 1.0, most = 20.0 }
+
+[languages]           # ISO 부호 = 모델이 아는 이름
+auto = ""             # 말을 알려 주지 않아도 모델이 알아본다
+ar = "Arabic"
+cs = "Czech"
+da = "Danish"
+de = "German"
+el = "Greek"
+en = "English"
+es = "Spanish"
+fa = "Persian"
+fi = "Finnish"
+fil = "Filipino"
+fr = "French"
+hi = "Hindi"
+hu = "Hungarian"
+id = "Indonesian"
+it = "Italian"
+ja = "Japanese"
+ko = "Korean"
+mk = "Macedonian"
+ms = "Malay"
+nl = "Dutch"
+pl = "Polish"
+pt = "Portuguese"
+ro = "Romanian"
+ru = "Russian"
+sv = "Swedish"
+th = "Thai"
+tr = "Turkish"
+vi = "Vietnamese"
+yue = "Cantonese"
+zh = "Chinese"

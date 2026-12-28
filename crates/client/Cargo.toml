@@ -1,0 +1,20 @@
+[package]
+name = "client"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+contract = { path = "../contract" }
+getrandom = { version = "0.3", features = ["std"] }
+if-addrs = "0.16.0"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1"
+socket2 = { version = "0.6.7", features = ["all"] }
+tokio = { version = "1.55.0", features = ["io-util", "macros", "net", "process", "rt", "sync", "time"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_Threading"] }

@@ -1,0 +1,15 @@
+[package]
+name = "conductor"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+contract = { path = "../contract" }
+ports = { path = "../ports" }
+chooser = { path = "../chooser" }
+tokio = { version = "1.55.0", features = ["sync", "rt", "time", "macros"] }
+fastrand = "2.5"
+
+[dev-dependencies]
+tokio = { version = "1.55.0", features = ["test-util"] }

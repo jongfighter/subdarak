@@ -1,0 +1,12 @@
+[package]
+name = "store"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+contract = { path = "../contract" }
+ports = { path = "../ports" }
+serde = "1.0.230"
+# float_roundtrip: 초 단위 시각이 읽고 나서도 같은 값이어야 한다.
+serde_json = { version = "1.0.157", features = ["float_roundtrip"] }

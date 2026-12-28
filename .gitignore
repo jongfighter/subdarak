@@ -1,0 +1,9 @@
+/target
+.DS_Store
+/crates/gui/gen
+/bundle/out
+/bundle/work
+/crates/gui/binaries
+# 작업물(보고서, 계획)은 저장소에 넣지 않는다.
+/reports
+/plans
