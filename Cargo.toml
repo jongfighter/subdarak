@@ -8,7 +8,6 @@ version = "0.1.0"
 edition = "2024"
 publish = false
 
-# 뼈대라 의존만 걸고 아직 쓰지 않는다. 코드가 차면 지운다.
 # 말 찾기 신경망은 최적화 없이 돌리면 너무 느리다.
 [profile.dev.package.boxes]
 opt-level = 3
