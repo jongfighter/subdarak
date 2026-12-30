@@ -14,8 +14,8 @@ use tokio::runtime::Handle;
 use tokio::task::JoinHandle;
 
 use crate::avi;
-use crate::lang;
 use crate::loose::{self, Loose};
+use crate::track::track_of;
 
 /// 표본 속도 (Hz).
 pub const SAMPLE_RATE: u32 = 16_000;
@@ -128,17 +128,6 @@ fn parse_clock(s: &str) -> Option<f64> {
     Some(h * 3600.0 + m * 60.0 + sec)
 }
 
-/// ffmpeg 가 알려 주는 머리말에서 `from` 말의 첫 소리 길 번호를 찾는다.
-/// 줄 모양: `Stream #0:2[0x101](jpn): Audio: ...`
-fn track_of(header: &str, from: &str) -> Option<u32> {
-    header.lines().find_map(|line| {
-        let stream = line.trim_start().strip_prefix("Stream #0:")?;
-        let (id, _) = stream.split_once(": Audio:")?;
-        let (number, tag) = id.split_once('(')?;
-        lang::same(tag.strip_suffix(')')?, from).then(|| number.split('[').next()?.parse().ok())?
-    })
-}
-
 fn ffmpeg_command(ffmpeg: &OsStr) -> Command {
     let mut cmd = Command::new(ffmpeg);
     cmd.args(["-nostdin", "-hide_banner"])
@@ -201,7 +190,7 @@ pub(crate) struct Feed {
 }
 
 impl Source {
-    /// 소리 길이 여럿이면 `from` 말의 것, 없으면 첫 길.
+    /// 소리 길이 여럿이면 [`track_of`] 가 고른다.
     pub async fn find(ffmpeg: &OsStr, video: &OsStr, from: &str) -> Result<Source, Fail> {
         // `file:` 을 붙이면 `-` 로 시작하거나 `pipe:` 같은 이름도 그냥 파일이다.
         let mut input = OsString::from("file:");
@@ -224,8 +213,7 @@ impl Source {
         {
             return Ok(source);
         }
-        let track =
-            track_of(&header, from).map_or_else(|| "0:a:0".to_owned(), |n| format!("0:{n}"));
+        let track = track_of(&header, from);
         let is = |format| header.contains(&format!("Input #0, {format},"));
         if is("mpegts") {
             // 64 KiB 안에 멀쩡한 곳이 없으면 그때마다 쉬어, 0으로 찬 1 MB 에 1초가 걸린다.

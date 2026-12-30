@@ -5,10 +5,12 @@ mod files;
 mod lang;
 mod loose;
 mod run;
+mod shape;
 pub mod sound;
 pub mod srt;
 mod subtitles;
 mod survey;
+mod track;
 
 use std::sync::RwLock;
 
@@ -263,8 +265,21 @@ mod tests {
             "c.jpn.srt",
             "d.mkv",
             "d.smi",
+            "e.mkv",
+            "f.mkv",
+            "g.mkv",
         ] {
             fs::write(tmp.0.join(name), "1\n00:00:00,000 --> 00:00:01,000\n글\n").unwrap();
+        }
+        // ass 는 대사 줄에 한글이 있어야 한국어 자막이다. 둘 가운데 하나라도 그러면 된다.
+        for (name, said) in [
+            ("e.ass", "Hello"),
+            ("f.ass", "안녕"),
+            ("g.ass", "Hello"),
+            ("g.ssa", "안녕"),
+        ] {
+            let text = format!("Style: 굴림\nDialogue: 0,0:00:00.00,0:00:01.00,a,{said}\n");
+            fs::write(tmp.0.join(name), text).unwrap();
         }
         let disk = disk_with_folder(&tmp);
         let found: Vec<_> = disk
@@ -274,7 +289,7 @@ mod tests {
             .map(|f| (f.source, f.translated))
             .collect();
         let (ko, ja) = ((false, true), (true, false));
-        assert_eq!(found, [ko, ko, ja, ko]);
+        assert_eq!(found, [ko, ko, ja, ko, (false, false), ko, ko]);
 
         let (rows, _) = disk
             .browse(&Place::Folder(1, String::new()), 0, "ko")
@@ -289,6 +304,9 @@ mod tests {
                 (false, true, false),
                 (false, true, false),
                 (true, false, false),
+                (false, true, true),
+                (false, false, true),
+                (false, true, true),
                 (false, true, true),
             ]
         );
@@ -368,7 +386,7 @@ mod tests {
         let old = srt::parse(&fs::read(tmp.0.join("영화.srt.이전")).unwrap());
         assert_eq!(now.len(), 1);
         assert_eq!(now[0].text, "셋째");
-        assert!((now[0].end - 1.7).abs() < 1e-3);
+        assert!((now[0].end - 2.0).abs() < 1e-3);
         assert_eq!(old.len(), 1);
         assert_eq!(old[0].text, "둘째");
     }

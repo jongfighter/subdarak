@@ -1,6 +1,6 @@
 //! 자막 찾기, 읽음 여부, 원어 자막 읽기, 임시 파일 거쳐 쓰기.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::ffi::OsString;
 use std::fs::{self, File};
 use std::io::{ErrorKind, Write};
@@ -10,7 +10,7 @@ use contract::{AUTO, Kind, Settings, Video};
 use ports::{Fail, Line};
 
 use crate::files::{check_mounted, nfc, other_subtitle, strip_srt, video_path};
-use crate::{lang, srt};
+use crate::{lang, shape, srt};
 
 /// 폴더 하나의 자막. 한 번 훑어 두면 그 안의 영상을 모두 볼 수 있다.
 /// 이름은 NFC 로 맞추고, 경로는 디스크가 준 그대로 돌려준다.
@@ -20,8 +20,8 @@ pub(crate) struct Subs {
     plain: HashMap<String, PathBuf>,
     /// 영상 이름 -> (언어 표시, srt)
     marked: HashMap<String, Vec<(String, PathBuf)>>,
-    /// smi, ass, ssa 가 있는 영상 이름
-    other: HashSet<String>,
+    /// 영상 이름 -> smi, ass, ssa
+    other: HashMap<String, Vec<PathBuf>>,
 }
 
 /// 파이프 같은 것은 읽다가 멈추므로 보통 파일만 본다. 링크만 따라가 확인한다.
@@ -52,7 +52,7 @@ impl Subs {
             }
             self.plain.insert(base, path);
         } else if let Some(stem) = other_subtitle(name) {
-            self.other.insert(nfc(stem));
+            self.other.entry(nfc(stem)).or_default().push(path);
         }
     }
 
@@ -86,9 +86,8 @@ impl Subs {
     /// (`from` 원어 자막이 있나, `to` 로 옮긴 자막이 있나)
     pub(crate) fn done(&self, stem: &str, from: &str, to: &str) -> (bool, bool) {
         let mut source = self.source(stem, from, to).is_some();
-        // smi, ass, ssa 는 한국어 자막으로 친다.
-        let korean_other = to.eq_ignore_ascii_case("ko") && self.other.contains(stem);
-        let mut translated = self.marked(stem, to).is_some() || korean_other;
+        let mut translated =
+            self.marked(stem, to).is_some() || korean_among(self.other.get(stem), to);
         if !(source && translated)
             && let Some(path) = self.plain.get(stem)
             && let Ok(bytes) = fs::read(path)
@@ -113,6 +112,26 @@ fn is_source(language: Option<&str>, from: &str, to: &str) -> bool {
         }
         _ => true,
     }
+}
+
+/// `to` 가 한국어이고 읽지 않는 자막(smi, ass, ssa) 가운데 한국어 자막이 있나.
+/// ass 와 ssa 는 대사 줄에 한글이 있는지 본다. smi 와 읽지 못하는 것은 한국어로 친다.
+pub(crate) fn korean_among(others: Option<&Vec<PathBuf>>, to: &str) -> bool {
+    let korean = |path: &PathBuf| {
+        let smi = path
+            .extension()
+            .is_some_and(|e| e.eq_ignore_ascii_case("smi"));
+        if smi {
+            return true;
+        }
+        let Ok(bytes) = fs::read(path) else {
+            return true;
+        };
+        srt::decode(&bytes)
+            .lines()
+            .any(|line| line.starts_with("Dialogue:") && line.chars().any(srt::is_hangul))
+    };
+    to.eq_ignore_ascii_case("ko") && others.into_iter().flatten().any(korean)
 }
 
 /// 말 표시 없는 srt 가 `language` 로 적혔나
@@ -200,7 +219,11 @@ pub(crate) fn write(
         .filter(|l| !l.text.trim().is_empty())
         .cloned()
         .collect();
-    srt::readable(&mut out);
+    match kind {
+        // 원어 자막은 다음 번역의 바탕이라 줄은 그대로 두고 끝만 늘린다.
+        Kind::Listen => shape::readable(&mut out),
+        Kind::Translate => shape::translated(&mut out),
+    }
     let content = srt::render(&out);
 
     // 영상 이름이 길어도 되게 짧은 이름을 쓴다.

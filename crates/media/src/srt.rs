@@ -1,14 +1,9 @@
-//! SRT 자막 읽고 쓰기, 읽기 편한 길이로 늘리기, 말 판별.
+//! SRT 자막 읽고 쓰기, 말 판별.
 
 use std::borrow::Cow;
 use std::fmt::Write;
 
 use ports::Line;
-
-const MIN_DUR: f64 = 0.7;
-const CPS: f64 = 12.0;
-const MAX_DUR: f64 = 7.0;
-const GAP: f64 = 0.05;
 
 /// 바이트에서 SRT 자막을 읽는다. 깨진 시각 줄이 있는 블록은 건너뛴다.
 pub fn parse(bytes: &[u8]) -> Vec<Line> {
@@ -62,21 +57,6 @@ pub fn render(cues: &[Line]) -> String {
     out
 }
 
-/// 끝 시각만 늘린다. 최소 0.7초, 초당 12자, 이 규칙으로 최대 7초, 다음 줄 시작 0.05초 전까지.
-pub fn readable(cues: &mut [Line]) {
-    for i in 0..cues.len() {
-        let chars = cues[i].text.chars().filter(|c| !c.is_whitespace()).count();
-        let dur = (chars as f64 / CPS).clamp(MIN_DUR, MAX_DUR);
-        let mut target = cues[i].start + dur;
-        if let Some(next) = cues.get(i + 1) {
-            target = target.min(next.start - GAP);
-        }
-        if target > cues[i].end {
-            cues[i].end = target;
-        }
-    }
-}
-
 /// 가나, 한자, 로마자, 한글 가운데 한글 음절이 절반보다 많은지 본다.
 pub fn is_korean(cues: &[Line]) -> bool {
     let mut hangul = 0usize;
@@ -117,7 +97,7 @@ fn has_english_word(text: &str) -> bool {
         .any(|word| WORDS.iter().any(|w| word.eq_ignore_ascii_case(w)))
 }
 
-fn decode(bytes: &[u8]) -> Cow<'_, str> {
+pub(crate) fn decode(bytes: &[u8]) -> Cow<'_, str> {
     if let Some((enc, bom_len)) = encoding_rs::Encoding::for_bom(bytes) {
         return enc.decode_without_bom_handling(&bytes[bom_len..]).0;
     }
@@ -244,7 +224,7 @@ fn strip_tags(line: &str) -> String {
     out
 }
 
-fn is_hangul(c: char) -> bool {
+pub(crate) fn is_hangul(c: char) -> bool {
     matches!(c, '\u{AC00}'..='\u{D7A3}')
 }
 
@@ -321,51 +301,6 @@ mod tests {
         let ja = parse(&sjis);
         assert_eq!(ja[0].text, "こんにちは");
         assert!(!is_korean(&ja));
-    }
-
-    #[test]
-    fn 읽기_편하게_끝만_늘린다() {
-        let mut cues = vec![
-            // 최소 0.7초
-            Line {
-                start: 0.0,
-                end: 0.2,
-                text: "응".into(),
-            },
-            // 초당 12자 (24자 -> 2.0초)
-            Line {
-                start: 1.0,
-                end: 1.5,
-                text: "가".repeat(24),
-            },
-            // 다음 줄 0.05초 전까지만
-            Line {
-                start: 4.0,
-                end: 4.2,
-                text: "나".repeat(36),
-            },
-            // 최대 7초
-            Line {
-                start: 5.0,
-                end: 5.5,
-                text: "다".repeat(200),
-            },
-            // 이미 더 긴 줄은 그대로
-            Line {
-                start: 20.0,
-                end: 30.0,
-                text: "짧아".into(),
-            },
-        ];
-        readable(&mut cues);
-        let starts: Vec<f64> = cues.iter().map(|c| c.start).collect();
-        let ends: Vec<f64> = cues.iter().map(|c| c.end).collect();
-        assert_eq!(starts, vec![0.0, 1.0, 4.0, 5.0, 20.0]);
-        assert!((ends[0] - 0.7).abs() < 1e-9);
-        assert!((ends[1] - 3.0).abs() < 1e-9);
-        assert!((ends[2] - 4.95).abs() < 1e-9);
-        assert!((ends[3] - 12.0).abs() < 1e-9);
-        assert!((ends[4] - 30.0).abs() < 1e-9);
     }
 
     #[test]

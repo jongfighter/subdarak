@@ -83,7 +83,7 @@ pub(crate) fn strip_srt(name: &str) -> Option<&str> {
     ext.eq_ignore_ascii_case("srt").then_some(stem)
 }
 
-/// 읽지는 않지만 "자막 있음"으로 치는 자막
+/// 원어로는 읽지 않는 자막. "자막 있음"으로 치고, 한국어 자막인지만 본다.
 pub(crate) fn other_subtitle(name: &str) -> Option<&str> {
     let (stem, ext) = name.rsplit_once('.')?;
     ["smi", "ass", "ssa"]
@@ -320,6 +320,8 @@ pub(crate) fn browse(
     let mut subs: HashMap<String, (bool, bool, bool)> = HashMap::new();
     // srt 의 줄기 이름 -> 파일. 말 표시 없는 번역은 글을 읽어 가린다.
     let mut plain: HashMap<String, PathBuf> = HashMap::new();
+    // smi, ass, ssa 의 줄기 이름 -> 파일들
+    let mut others: HashMap<String, Vec<PathBuf>> = HashMap::new();
 
     for entry in rd.flatten() {
         let name = entry.file_name().to_string_lossy().into_owned();
@@ -370,9 +372,9 @@ pub(crate) fn browse(
             } else if video_stem(&name).is_some() {
                 videos.push((name, meta.len()));
             } else if let Some(stem) = other_subtitle(&name) {
-                let flags = subs.entry(nfc(stem)).or_default();
-                flags.1 |= to.eq_ignore_ascii_case("ko");
-                flags.2 = true;
+                let stem = nfc(stem);
+                subs.entry(stem.clone()).or_default().2 = true;
+                others.entry(stem).or_default().push(path);
             }
         }
     }
@@ -406,9 +408,13 @@ pub(crate) fn browse(
     let mut page: Vec<Row> = rows.drain(skip..end).collect();
     // 보이는 쪽의 것만 읽는다.
     for row in page.iter_mut().filter(|row| !row.dir && !row.translated) {
-        row.translated = video_stem(&row.name)
-            .and_then(|stem| plain.get(&nfc(stem)))
-            .is_some_and(|path| subtitles::is_in(path, to));
+        let Some(stem) = video_stem(&row.name).map(nfc) else {
+            continue;
+        };
+        row.translated = plain
+            .get(&stem)
+            .is_some_and(|path| subtitles::is_in(path, to))
+            || subtitles::korean_among(others.get(&stem), to);
     }
     Ok((page, more))
 }

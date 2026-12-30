@@ -111,7 +111,7 @@ pub struct Sound {
 }
 
 impl Sound {
-    /// ffmpeg 를 띄운다. 소리 길이 여럿이면 `from` 말의 것, 없으면 첫 길.
+    /// ffmpeg 를 띄운다. 소리 길이 여럿이면 해설을 빼고 `from` 말의 것부터 고른다.
     pub async fn open(ffmpeg: &OsStr, video: &OsStr, from: &str) -> Result<Sound, Fail> {
         let source = Source::find(ffmpeg, video, from).await?;
         let (run, duration) = Run::start(&source, 0.0, true).await?;
