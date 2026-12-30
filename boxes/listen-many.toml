@@ -1,6 +1,5 @@
 # 상자 설명서: 듣기 (여러 말). TOML 은 한글 키를 그대로 못 써서 키는 영어다.
 kind = "listen"       # 하는 일
-engine = "llama.cpp"
 title = "여러 언어 전사"
 about = "일본어, 영어, 한국어 등 30가지 말을 알아듣습니다."
 maker = "Qwen"

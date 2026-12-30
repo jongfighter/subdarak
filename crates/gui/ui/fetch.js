@@ -16,7 +16,7 @@ const shortage = (need, free) =>
 const dialog = $('#question');
 const go = dialog.querySelector('.go');
 
-// 회사에서 쓰려면 등록해야 하는 AI도 있다. 받기 전에 알린다.
+// 일이나 돈벌이에 쓰려면 등록해야 하는 AI도 있다. 받기 전에 알린다.
 function named({ title, about, detail: { maker, licence } }) {
   const node = element('div');
   node.append(element('b', title), element('small', about),

@@ -18,7 +18,7 @@ const RATE: u32 = 16_000;
 const SAMPLE: usize = 32;
 /// 여기까지의 말은 뒤에 말이 없을 때만 본다. 앞에 다른 말로 된 광고가 붙은 영상이 있다.
 const OPENING: f64 = 120.0;
-/// 서로 다른 글자가 이만큼 있어야 말로 친다. 신음과 한숨은 한두 글자를 되풀이하고, 엔진은 그것을 엉뚱한 말로 안다.
+/// 서로 다른 글자가 이만큼 있어야 말로 친다. 말이 아닌 소리는 한두 글자를 되풀이한 글이 되고, 엔진은 그것을 엉뚱한 말로 안다.
 const WORDS: usize = 4;
 /// 영상의 말을 모르는 AI 로 바꾼 뒤에 차례가 온 영상
 const DEAF: &str = "지금 고른 전사 AI로는 이 영상을 받아 적을 수 없습니다. 여러 언어 전사로 바꾸고 다시 시도하세요";
@@ -302,7 +302,7 @@ mod tests {
     }
 
     #[test]
-    fn the_language_with_the_most_words_wins_and_moans_do_not_count() {
+    fn the_language_with_the_most_words_wins_and_repeated_sounds_do_not_count() {
         let text = include_str!("../../../boxes/listen-many.toml");
         let manual = Manual::parse(text, "listen-many").unwrap();
         let Work::Listen(listen) = &manual.work else {
@@ -316,8 +316,8 @@ mod tests {
         );
         assert_eq!(name("language None<asr_text>"), None);
         assert_eq!(name("안녕하세요"), None);
-        let moan = || ("zh".to_owned(), 1);
-        let mut heard = vec![moan(), moan(), moan(), moan(), moan(), moan()];
+        let sound = || ("zh".to_owned(), 1);
+        let mut heard = vec![sound(), sound(), sound(), sound(), sound(), sound()];
         assert_eq!(most(&heard), None);
         heard.push(("ja".into(), 5));
         assert_eq!(most(&heard), Some(("ja".into(), 1)));

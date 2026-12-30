@@ -1,6 +1,5 @@
 # 상자 설명서: 번역 (9B, Q8). TOML 은 한글 키를 그대로 못 써서 키는 영어다.
 kind = "translate"    # 하는 일
-engine = "llama.cpp"
 title = "지시를 따르는 번역 (큰 것)"
 about = "번역 지시에 적은 말투를 따르고 30가지 말을 옮깁니다. 12GB 그래픽카드부터."
 maker = "IndexTeam"

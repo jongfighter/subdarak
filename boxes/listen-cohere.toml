@@ -1,6 +1,5 @@
 # 상자 설명서: 듣기 (말을 골라 주는 정확한 것). TOML 은 한글 키를 그대로 못 써서 키는 영어다.
 kind = "listen"       # 하는 일
-engine = "llama.cpp"
 title = "정확한 전사"
 about = "가장 정확합니다. 영상에서 쓰는 말을 골라야 합니다. 14가지 말."
 maker = "Cohere"

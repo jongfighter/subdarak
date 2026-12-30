@@ -1,6 +1,5 @@
 # 상자 설명서: 번역 (PLaMo 8B). 지시를 받지 않는 모델이라 지시문에 {style} 이 없다.
 kind = "translate"    # 하는 일
-engine = "llama.cpp"
 title = "정확한 번역"
 about = "가장 잘 옮깁니다. 일이나 돈벌이에 쓰려면 만든 곳에 등록해야 합니다."
 maker = "Preferred Networks"
