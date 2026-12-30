@@ -36,7 +36,7 @@ dialog {
 dialog::backdrop { background: rgb(0 0 0 / .45) }
 dialog h2 { margin: 0; font-size: 18px }
 dialog p { color: var(--ink); word-break: keep-all }
-dialog p + p { color: var(--soft); margin-top: 2px }
+dialog p + p { color: var(--soft); margin-top: 2px; white-space: pre-line }
 dialog form { justify-content: flex-end; gap: 6px; margin: 18px 0 0 }
 .wanted {
   display: grid;
@@ -79,6 +79,7 @@ dialog form { justify-content: flex-end; gap: 6px; margin: 18px 0 0 }
 .card summary { width: max-content; cursor: pointer }
 dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 12px; margin: 4px 0 0 }
 dd { margin: 0; overflow-wrap: anywhere; user-select: text }
+.wanted a, dd a { color: inherit }
 
 #add-model { display: block; max-width: 860px; margin: 12px 0 0 }
 #add-model label { display: block; font-size: 13px; font-weight: 600; color: var(--soft); cursor: auto }

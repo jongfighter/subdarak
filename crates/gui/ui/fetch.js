@@ -1,6 +1,6 @@
 // AI 를 받는 일: 시작할 때 한 번 묻는 창과, 받는 동안의 위쪽 칸.
 import { $, ask, state } from './state.js';
-import { element } from './dom.js';
+import { element, linked } from './dom.js';
 
 export const size = bytes =>
   bytes >= 1e9 ? (bytes / 1e9).toFixed(1) + 'GB' : Math.ceil(bytes / 1e6) + 'MB';
@@ -20,7 +20,7 @@ const go = dialog.querySelector('.go');
 function named({ title, about, detail: { maker, licence } }) {
   const node = element('div');
   node.append(element('b', title), element('small', about),
-    element('small', [maker, licence].filter(Boolean).join(' · ')));
+    linked(element('small'), [maker, licence].filter(Boolean).join(' · ')));
   return node;
 }
 
@@ -37,7 +37,8 @@ export function question(wanted) {
   const [first, second] = dialog.querySelectorAll('p');
   first.textContent = full ? shortage(need, free) : '모두 ' + size(need) + '. 100메가 인터넷이면 ' +
     Math.max(1, Math.round(need / 12.5e6 / 60)) + '분쯤 걸립니다.';
-  second.textContent = '한 번만 받으면 됩니다. 다 받으면 저절로 시작합니다.';
+  second.textContent = '한 번만 받으면 됩니다. 다 받으면 저절로 시작합니다.\n' +
+    '받아서 쓰면 각 AI의 라이선스가 적용됩니다.';
   second.hidden = full;
   go.textContent = full ? '다른 디스크 고르기' : '받고 시작';
   go.value = full ? 'disk' : 'yes';

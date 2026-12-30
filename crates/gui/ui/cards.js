@@ -1,6 +1,6 @@
 // 설정의 AI 모델 카드. 받는 동안에도 초점과 펼친 "자세히"가 남게 바뀐 곳만 고친다.
 import { $, ask, state } from './state.js';
-import { element } from './dom.js';
+import { element, linked } from './dom.js';
 import { ofKind, size, titled } from './fetch.js';
 
 const { core } = window.__TAURI__;
@@ -17,7 +17,9 @@ function detail({ maker, licence, page, files }) {
   for (const [name, value] of [
     ['만든 곳', maker], ['라이선스', licence], ['주소', page], ['파일', files.join(', ')],
   ]) {
-    if (value) list.append(element('dt', name), element('dd', value));
+    if (!value) continue;
+    const text = name === '라이선스' ? linked(element('dd'), value) : element('dd', value);
+    list.append(element('dt', name), text);
   }
   const details = element('details');
   details.append(element('summary', '자세히'), list);

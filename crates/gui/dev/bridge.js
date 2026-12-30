@@ -54,10 +54,10 @@ const all = [
     2520744608, 'Qwen', 'ggml-org/Qwen3-ASR-1.7B-GGUF',
     ['Qwen3-ASR-1.7B-Q8_0.gguf', 'mmproj-Qwen3-ASR-1.7B-Q8_0.gguf']),
   model('translate-plamo-8b', 'translate', '정확한 번역',
-    '가장 잘 옮깁니다. 회사 일에 쓰려면 만든 곳에 등록해야 합니다.', 5280445728, 'Preferred Networks',
+    '가장 잘 옮깁니다. 일이나 돈벌이에 쓰려면 만든 곳에 등록해야 합니다.', 5280445728, 'Preferred Networks',
     'pfnet/plamo-3-translate-8b-GGUF', ['plamo-3-translate-8b-Q4_K_M.gguf']),
   model('translate-plamo-2b', 'translate', '빠른 번역',
-    '더 빨리 끝나고 조금 덜 정확합니다. 회사 일에 쓰려면 만든 곳에 등록해야 합니다.', 3061859360,
+    '더 빨리 끝나고 조금 덜 정확합니다. 일이나 돈벌이에 쓰려면 만든 곳에 등록해야 합니다.', 3061859360,
     'Preferred Networks', 'mradermacher/plamo-3-translate-2b-GGUF', ['plamo-3-translate-2b.Q8_0.gguf']),
   model('translate-9b-q4', 'translate', '지시를 따르는 번역',
     '번역 지시에 적은 말투를 따르고 30가지 말을 옮깁니다. 8GB 그래픽카드부터.',
@@ -205,6 +205,10 @@ window.__TAURI__ = {
           throw 'subdarak 실행 파일을 찾지 못했습니다';
         }
         send();
+        return;
+      }
+      if (command === 'open_page') {
+        requests.push({ open_page: args });
         return;
       }
       if (command === 'reveal') {

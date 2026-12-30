@@ -181,6 +181,16 @@ fn reveal(folder: String, file: String) -> Result<(), String> {
         .map_err(|e| format!("폴더를 열지 못했습니다: {e}"))
 }
 
+/// 라이선스 글의 주소를 브라우저로 연다.
+#[tauri::command(async)]
+fn open_page(url: String) -> Result<(), String> {
+    if !url.starts_with("https://") {
+        return Err("https 주소만 엽니다".into());
+    }
+    tauri_plugin_opener::open_url(url, None::<&str>)
+        .map_err(|e| format!("주소를 열지 못했습니다: {e}"))
+}
+
 #[tauri::command]
 fn has_tray(app: AppHandle) -> bool {
     app.tray_by_id(tray::ID).is_some()
@@ -202,7 +212,7 @@ fn main() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
-            ask, select_pc, known, remove, discover, has_tray, reveal
+            ask, select_pc, known, remove, discover, has_tray, reveal, open_page
         ])
         .build(tauri::generate_context!())
         .unwrap_or_else(|e| {

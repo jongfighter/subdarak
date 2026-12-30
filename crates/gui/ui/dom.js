@@ -1,9 +1,27 @@
-import { $, ask } from './state.js';
+import { $, ask, error } from './state.js';
 
 export function element(tag, text, className) {
   const node = document.createElement(tag);
   if (text != null) node.textContent = text;
   if (className) node.className = className;
+  return node;
+}
+
+// 라이선스 글 속의 주소는 눌러서 브라우저로 연다.
+export function linked(node, text) {
+  const found = text.match(/(?:https:\/\/)?(?:[\w-]+\.)+[a-z]+\/[^\s()]*/i);
+  if (!found) {
+    node.append(text);
+    return node;
+  }
+  const [address] = found;
+  const link = element('a', address);
+  link.href = 'https://' + address.replace(/^https:\/\//i, '');
+  link.onclick = event => {
+    event.preventDefault();
+    window.__TAURI__.core.invoke('open_page', { url: link.href }).catch(reason => error(String(reason)));
+  };
+  node.append(text.slice(0, found.index), link, text.slice(found.index + address.length));
   return node;
 }
 
