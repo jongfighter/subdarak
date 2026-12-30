@@ -108,6 +108,7 @@ impl Boxes for Cards {
                     name: pc.name.clone(),
                     state: state(&view),
                     now: None,
+                    why: view.warning.clone().filter(|_| !view.connected),
                     listen_languages: view.overview.listen_languages.clone(),
                 }
             })

@@ -11,6 +11,9 @@ use serde::{Deserialize, Serialize};
 /// 제품 이름. 실행 중에 쓰는 이름은 모두 여기에서 만든다.
 pub const PRODUCT_NAME: &str = "subdarak";
 
+/// 이 판의 번호
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+
 /// 영상에서 쓰는 말을 들어 보고 정한다.
 pub const AUTO: &str = "auto";
 
@@ -248,6 +251,9 @@ pub enum Tell {
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Overview {
+    /// 본체의 판. 0.1.0 은 보내지 않는다.
+    #[serde(default)]
+    pub version: String,
     /// 네트워크로 연결한 본체
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub host: Option<Box<Device>>,
@@ -325,6 +331,9 @@ pub enum Button {
     Skip,
     /// 영상에서 쓰는 말을 골라 다시 시키기. 말을 알아내지 못한 영상에 있다.
     Spoken,
+    /// 더 새 판이 보낸 모르는 단추. 보이지 않는다.
+    #[serde(other)]
+    Other,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -359,6 +368,9 @@ pub struct Helper {
     pub state: HelperState,
     /// 그 PC 에 맡긴 영상, 하는 일, 얼마나 했나(0~1)
     pub now: Option<(Video, Kind, f32)>,
+    /// 연결하지 못하는 까닭. 있으면 화면에 그대로 적는다.
+    #[serde(default)]
+    pub why: Option<String>,
     /// 그 PC 의 전사 AI 가 아는 말
     #[serde(default)]
     pub listen_languages: Vec<String>,
@@ -377,6 +389,9 @@ pub enum HelperState {
     /// 남은 영상에 그 PC 의 전사 AI 가 모르는 말이 있어 맡기지 못한다
     Unheard,
     Ready,
+    /// 더 새 판이 보낸 모르는 상태
+    #[serde(other)]
+    Other,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

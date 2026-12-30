@@ -12,6 +12,7 @@ async fn two_pcs_share_two_films_and_nothing_is_lost_when_one_goes_away() {
         name: "다른 방".into(),
         state: HelperState::Ready,
         now: None,
+        why: None,
         listen_languages: vec!["auto".into(), "ja".into()],
     });
     // 말을 알아보느라 소리를 끝까지 읽어 둔 채 넘어가도 된다
@@ -100,6 +101,7 @@ async fn a_one_language_pc_takes_the_films_it_can_and_they_leave_the_list() {
         name: "다른 방".into(),
         state: HelperState::Ready,
         now: None,
+        why: None,
         listen_languages: vec!["ja".into()],
     });
     rig.hello().await;
@@ -121,6 +123,7 @@ async fn a_faster_pc_with_nothing_left_takes_over_the_film_of_a_slower_one() {
         name: "다른 방".into(),
         state: HelperState::Ready,
         now: None,
+        why: None,
         listen_languages: vec!["ja".into()],
     });
     rig.hello().await;
@@ -166,6 +169,7 @@ async fn a_film_another_pc_went_on_with_is_not_heard_twice() {
         name: "다른 방".into(),
         state: HelperState::Ready,
         now: None,
+        why: None,
         listen_languages: vec!["ja".into()],
     });
     rig.boxes.far.add_permits(1);
@@ -187,6 +191,7 @@ async fn a_helper_that_fails_does_not_take_the_film_again() {
         name: "다른 방".into(),
         state: HelperState::Ready,
         now: None,
+        why: None,
         listen_languages: vec!["ja".into()],
     });
     rig.hello().await;

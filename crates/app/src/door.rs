@@ -1,5 +1,6 @@
 use std::io;
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::Duration;
 
 use client::lan::Greeting;
 use conductor::Event;
@@ -8,8 +9,11 @@ use tokio::io::{AsyncBufReadExt, AsyncRead, AsyncReadExt, AsyncWrite, AsyncWrite
 use tokio::sync::mpsc::{self, UnboundedSender};
 use tokio::sync::watch;
 use tokio::task::JoinSet;
+use tokio::time::timeout;
 
 use crate::local::Listener;
+
+const OLD: &str = "연결한 PC의 subdarak이 옛 판이라 할 수 없습니다. 그 PC에서 업데이트하세요";
 
 pub enum Origin {
     Local(watch::Receiver<Option<Tell>>),
@@ -31,8 +35,8 @@ pub async fn serve(
             }
         }
     }
-    // 종료 지시의 답까지 보낸다.
-    screens.join_all().await;
+    // 종료 지시의 답까지 보낸다. 멈춰 버린 화면을 기다리면 새 본체가 켜지지 못한다.
+    let _ = timeout(Duration::from_secs(1), screens.join_all()).await;
     Ok(())
 }
 
@@ -93,15 +97,29 @@ pub async fn screen(
                         }
                     }
                     greeted = true;
-                    request
+                    Ok(request)
                 } else {
                     if !ready && matches!(origin, Origin::Network(_)) { continue; }
-                    let Ok(request) = serde_json::from_str::<Request>(&line) else { break };
-                    if matches!(request.ask, Ask::Hello {..}) { continue; }
-                    request
+                    match serde_json::from_str::<Request>(&line) {
+                        Ok(request) if matches!(request.ask, Ask::Hello {..}) => continue,
+                        Ok(request) => Ok(request),
+                        // 더 새 판의 화면이 보낸 모르는 부탁은 번호가 있으면 끊지 않고 답한다.
+                        Err(_) => {
+                            let number = serde_json::from_str::<serde_json::Value>(&line)
+                                .ok()
+                                .and_then(|line| line["id"].as_u64());
+                            let Some(id) = number else { break };
+                            Err(Tell::Reply { id, result: Err(OLD.into()) })
+                        }
+                    }
                 };
-                if events.send(Event::Ask(id, request)).is_err() { break; }
-                continue;
+                match request {
+                    Ok(request) => {
+                        if events.send(Event::Ask(id, request)).is_err() { break; }
+                        continue;
+                    }
+                    Err(answer) => answer,
+                }
             }
             tell = tells.recv() => {
                 let Some(mut tell) = tell else { break };

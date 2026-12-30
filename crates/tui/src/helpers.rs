@@ -29,6 +29,7 @@ pub fn lines(view: &View, width: usize) -> Vec<Line<'static>> {
                     let percent = (part * 100.0) as u8;
                     format!("{what} {percent}%  {}", file_name(&video.1))
                 }
+                (_, None) if helper.why.is_some() => helper.why.clone().unwrap_or_default(),
                 (HelperState::Disconnected, None) => {
                     "연결 안 됨: 그 PC와 ‘다른 PC에서 제어’가 켜져 있는지 확인".into()
                 }
@@ -43,6 +44,9 @@ pub fn lines(view: &View, width: usize) -> Vec<Line<'static>> {
                     "그 PC의 전사 AI로는 못 함 (자동은 여러 언어 전사)".into()
                 }
                 (HelperState::Ready, None) => "도울 수 있습니다".into(),
+                (HelperState::Other, None) => {
+                    "이 화면의 subdarak이 옛 판이라 알 수 없습니다".into()
+                }
             };
             let line = format!(" {}  {state}", middle(&helper.name, 20));
             Line::from(middle(&line, width))

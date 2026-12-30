@@ -10,11 +10,13 @@ mod startup;
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+use std::time::{Duration, Instant};
 use std::{env, fs, io};
 
 pub use contract;
 use contract::{Answer, Ask, Device, Overview, PRODUCT_NAME, State as WorkState};
 use tokio::sync::{mpsc, oneshot, watch};
+use tokio::time::{sleep, timeout};
 
 /// 화면에 그릴 것
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
@@ -55,23 +57,45 @@ struct State {
 
 type Reply = oneshot::Sender<Result<Answer, String>>;
 const OFFLINE: &str = "subdarak과 연결이 끊겼습니다";
+/// 끈 본체가 다 닫히기를 기다리는 가장 긴 시간
+const CLOSING: Duration = Duration::from_secs(30);
 
 impl Client {
     /// `home` 의 본체에 붙는다. 본체가 없으면 `program core` 를 떼어 놓고 띄운 뒤 붙는다.
+    /// 붙은 본체의 판이 다르면 한 번만 끄고 `program` 으로 다시 켠다.
     pub async fn connect(home: &Path, program: &Path) -> Result<Self, String> {
         let hello = local_greeting(home)?;
-        let stream = local::first(home, program)
-            .await
-            .map_err(|e| format!("subdarak 연결 실패: {e}"))?;
-        Self::attach(home, program, stream, hello).await
+        let stream = local::first(home, program).await.map_err(failed)?;
+        match Self::attach(home, program, stream, hello).await {
+            Ok(client) if client.view().overview.version == contract::VERSION => return Ok(client),
+            Err(e) if e != session::MISMATCH => return Err(e),
+            // 새 판을 깔기 전부터 돌던 본체다. 다시 켠 뒤에도 다르면 그대로 쓴다.
+            _ => {}
+        }
+        quit(home).await?;
+        Self::start_again(home, program).await
+    }
+
+    /// `quit` 바로 뒤의 옛 본체는 연결을 받고는 끊는다. 인사가 될 때까지 켜기와 인사를 되풀이한다.
+    async fn start_again(home: &Path, program: &Path) -> Result<Self, String> {
+        let hello = local_greeting(home)?;
+        let since = Instant::now();
+        loop {
+            // 새 본체가 켜지지 않으면 여기서 그 까닭이 나온다.
+            let stream = local::first(home, program).await.map_err(failed)?;
+            let greeted = Self::attach(home, program, stream, hello.clone());
+            // 닫히지 못하는 옛 본체는 받기만 하고 답하지 않는다.
+            let greeted = timeout(CLOSING, greeted).await;
+            match greeted.unwrap_or_else(|_| Err(OFFLINE.into())) {
+                Err(e) if e == OFFLINE && since.elapsed() < CLOSING => sleep(local::RETRY).await,
+                done => return done,
+            }
+        }
     }
 
     /// 이미 켜져 있는 이 PC에만 연결한다.
     pub async fn running(home: &Path, program: &Path) -> Result<Option<Self>, String> {
-        let Some(stream) = local::running(home)
-            .await
-            .map_err(|e| format!("subdarak 연결 실패: {e}"))?
-        else {
+        let Some(stream) = local::running(home).await.map_err(failed)? else {
             return Ok(None);
         };
         Self::attach(home, program, stream, local_greeting(home)?)
@@ -184,6 +208,10 @@ impl Client {
     }
 }
 
+fn failed(why: io::Error) -> String {
+    format!("subdarak 연결 실패: {why}")
+}
+
 fn greeting(home: &Path) -> Result<Ask, String> {
     let Device { name, .. } = identity(home)?;
     // `device` 번호는 누구에게나 알려 주므로, 허용받은 PC 를 알아보는 번호는 따로 둔다.
@@ -275,6 +303,15 @@ pub async fn quit(home: &Path) -> Result<(), String> {
     let mut bytes = [0; 4096];
     while stream.read(&mut bytes).await.map_err(|e| e.to_string())? != 0 {}
     Ok(())
+}
+
+/// 돌던 본체를 끄고 `program` 으로 다시 켠다. 돌던 것이 없으면 아무것도 하지 않는다.
+pub async fn restart(home: &Path, program: &Path) -> Result<(), String> {
+    if local::running(home).await.map_err(failed)?.is_none() {
+        return Ok(());
+    }
+    quit(home).await?;
+    Client::start_again(home, program).await.map(drop)
 }
 
 #[cfg(test)]

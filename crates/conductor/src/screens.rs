@@ -198,6 +198,7 @@ impl State {
             })
             .collect();
         Overview {
+            version: contract::VERSION.to_owned(),
             host: None,
             settings: self.settings.clone(),
             stop: self.stop.clone(),

@@ -29,6 +29,7 @@ async fn stand_in(listener: Listener, stop: Option<Stop>) {
                 Ask::Hello { .. } => {
                     reply(Answer::Done);
                     tx.send(Tell::Overview(Overview {
+                        version: contract::VERSION.into(),
                         stop: stop.clone(),
                         ..Overview::default()
                     }))
@@ -176,6 +177,47 @@ async fn only_number_before_allow() {
     .await
     .unwrap();
     fs::remove_dir_all(home).unwrap();
+}
+
+#[tokio::test]
+async fn an_unknown_ask_is_answered_and_the_connection_stays() {
+    let (near, far) = tokio::io::duplex(1 << 16);
+    let (events, mut incoming) = mpsc::unbounded_channel();
+    let local = Origin::Local(watch::channel(None).1);
+    let talk = async {
+        let mut lines = BufReader::new(far).lines();
+        let asks = concat!(
+            r#"{"id":1,"ask":{"hello":{"device":"b","name":"B"}}}"#,
+            "\n",
+            r#"{"id":2,"ask":{"dance":{}}}"#,
+            "\n",
+            r#"{"id":3,"ask":"disks"}"#,
+            "\n",
+        );
+        let to = lines.get_mut().get_mut();
+        to.write_all(asks.as_bytes()).await.unwrap();
+        // 지휘자가 쥔 통로를 놓으면 연결이 닫힌다.
+        let Some(Event::Open(_, _tells)) = incoming.recv().await else {
+            panic!("화면이 열리지 않았습니다");
+        };
+        let line = lines.next_line().await.unwrap().unwrap();
+        let answer = serde_json::from_str::<Tell>(&line).unwrap();
+        assert!(matches!(
+            answer,
+            Tell::Reply {
+                id: 2,
+                result: Err(_)
+            }
+        ));
+        for expected in [1, 3] {
+            let Some(Event::Ask(_, request)) = incoming.recv().await else {
+                panic!("부탁이 오지 않았습니다");
+            };
+            assert_eq!(request.id, expected);
+        }
+    };
+    let both = async { tokio::join!(screen(near, local, events), talk) };
+    timeout(Duration::from_secs(5), both).await.unwrap();
 }
 
 #[tokio::test]
