@@ -103,6 +103,9 @@ export function drawSettings(pick) {
   yields.onchange = async () => {
     if (!await ask({ set: { yield_card: yields.checked } })) yields.checked = settings.yield_card;
   };
+  const { version } = state.overview;
+  $('#version').hidden = !version;
+  $('#version').textContent = 'subdarak ' + version;
   $('#choose-models').onclick = () => pick('models');
   $('#choose-models').disabled = settings.fetching.length > 0;
   const remote = $('#remote');

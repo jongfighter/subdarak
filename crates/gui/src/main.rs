@@ -2,6 +2,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod tray;
+mod update;
 
 use std::{env, path::Path, sync::Arc, time::Duration};
 
@@ -54,6 +55,16 @@ fn wake(app: &AppHandle) {
             eprintln!("이 PC에서 켜지 못했습니다: {e}");
         }
     });
+}
+
+/// 덮어 깐 뒤에 다시 켜면 숨어 있던 옛 창이 받는다. 판이 바뀌었으면 새 것으로 다시 켠다.
+/// Windows 는 설치 파일이 창을 닫고, macOS 는 끄기 전에 바꾸지 못하게 한다.
+#[cfg(target_os = "linux")]
+async fn reopen(app: AppHandle) {
+    if update::replaced().await {
+        app.restart();
+    }
+    tray::open(&app);
 }
 
 fn program() -> Result<std::path::PathBuf, String> {
@@ -199,7 +210,10 @@ fn has_tray(app: AppHandle) -> bool {
 fn main() {
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
-            tray::open(app)
+            #[cfg(not(target_os = "linux"))]
+            tray::open(app);
+            #[cfg(target_os = "linux")]
+            tauri::async_runtime::spawn(reopen(app.clone()));
         }))
         .plugin(tauri_plugin_notification::init())
         .manage(Connection::default())
@@ -212,7 +226,16 @@ fn main() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
-            ask, select_pc, known, remove, discover, has_tray, reveal, open_page
+            ask,
+            select_pc,
+            known,
+            remove,
+            discover,
+            has_tray,
+            reveal,
+            open_page,
+            update::newer,
+            update::update
         ])
         .build(tauri::generate_context!())
         .unwrap_or_else(|e| {

@@ -1,6 +1,7 @@
 import { $, error, state, update } from './state.js';
 import { button, element } from './dom.js';
 import { drawHelpers } from './helpers.js';
+import { drawUpdate } from './update.js';
 
 const { core, event } = window.__TAURI__;
 let known = [];
@@ -48,6 +49,7 @@ function list() {
   $('#current').hidden = !several && !$('#current small').textContent;
   $('#current b').textContent = $('#current b').title = title();
   $('#picker header p').textContent = title() + '의 디스크에서 고릅니다';
+  drawUpdate();
   drawFound();
   drawHelpers([...known, ...found]);
   const rows = [];
@@ -134,7 +136,7 @@ async function receive({ payload: { revision, view } }) {
       const where = title() + '에서 이 프로그램을 열면 같은 숫자가 보입니다.';
       pending('연결을 허용해 주세요', where + ' 숫자가 같으면 ‘허용’을 누르세요.', view.waiting);
     } else if (current) {
-      pending('disconnected', '다시 연결되면 보던 화면이 열립니다.');
+      pending('disconnected', view.warning || '다시 연결되면 보던 화면이 열립니다.');
     } else {
       // 이 PC에서만 다시 켤 수 있다.
       pending('subdarak이 꺼졌습니다', '하던 일은 이어서 합니다');

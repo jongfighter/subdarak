@@ -6,6 +6,8 @@
 // 이름을 적어 더하기: 'nobody/...' 는 안 되고 'slow/...' 는 계속 찾는 중, 그 밖에는 카드가 생긴다.
 // 하는 일: made 최근에 만든 자막, done 남은 일 없음, untranslated 번역이 빠진 영상.
 // long 아주 긴 이름, slow "자막 만들기"의 답이 늦다.
+// 업데이트: newer 새 판이 있다(누르면 끝나지 않는다), updatefail 새 판이 있는데 깔다가 안 된다,
+// mismatch 판이 달라 연결하지 못하는 다른 PC.
 const flags = new Set(location.hash.slice(1).split(','));
 const has = flag => flags.has(flag);
 const folder = (id, path) => ({ id, path });
@@ -128,7 +130,7 @@ const works = [
   },
 ];
 const overview = {
-  settings, stop: null, works,
+  version: '0.2.0', settings, stop: null, works,
   batches: [batch(1, '바닷가 마을', 6, 12), batch(2, '새 영상', 3, 3)],
   progress: { now: [[1, sea(7)], 'translate', 0.62], loaded: 'translate', left_seconds: 240, models },
   listen_languages: heard,
@@ -178,7 +180,7 @@ if (has('stop')) {
 const desk = { id: 'desk', name: '작업실 PC', address: '192.168.0.21:45831' };
 const laptop = { id: 'laptop', name: '거실 노트북', address: '192.168.0.32:45831' };
 const office = { id: 'office', name: '서재 PC', address: '192.168.0.17:45831' };
-const known = has('disconnected') ? [laptop, desk] : has('pcs') ? [desk, laptop] : [];
+const known = has('disconnected') || has('mismatch') ? [laptop, desk] : has('pcs') ? [desk, laptop] : [];
 const found = [desk, office];
 const helper = (pc, state, now = null) => ({ id: pc.id, name: pc.name, state, now });
 overview.progress.helpers = [];
@@ -214,6 +216,12 @@ window.__TAURI__ = {
   core: {
     async invoke(command, args) {
       if (command === 'has_tray') return true;
+      if (command === 'newer') return has('newer') || has('updatefail') ? '0.3.0' : null;
+      if (command === 'update') {
+        if (!has('updatefail')) return new Promise(() => {});
+        await new Promise(done => setTimeout(done, 100));
+        throw '관리자 허용을 받지 못해 업데이트하지 않았습니다';
+      }
       if (command === 'known') return structuredClone(known);
       if (command === 'discover') return structuredClone(found);
       if (command === 'remove') {
@@ -225,6 +233,8 @@ window.__TAURI__ = {
         const pc = args.pc;
         view.waiting = pc && !known.some(p => p.id === pc.id) ? 4821 : null;
         view.connected = !view.waiting && pc?.id !== laptop.id;
+        view.warning = has('mismatch') && !view.connected ?
+          '두 PC의 subdarak 판이 달라 연결할 수 없습니다. 둘 다 업데이트하세요' : null;
         overview.host = pc;
         view.port = !pc && settings.remote ? 45831 : null;
         if (has('error') && !failed) {

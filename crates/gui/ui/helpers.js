@@ -11,12 +11,13 @@ function note(helper) {
     const number = element('strong', String(at.waiting).padStart(4, '0'));
     return ['허용을 기다립니다. 그 PC에 보이는 숫자 ', number];
   }
-  return [{
+  return [helper.why || {
     disconnected: '연결되지 않습니다. 그 PC가 켜져 있는지, ‘다른 PC에서 제어’가 켜져 있는지 확인하세요',
     busy: '그 PC가 쉬고 있거나 자기 일을 합니다',
     no_model: '그 PC에 쓸 AI가 없거나 자막을 만들 수 없는 PC입니다',
     unheard: '그 PC의 전사 AI로는 이 영상을 할 수 없습니다. 자동이면 ‘여러 언어 전사’가 필요합니다',
     ready: now ? '돕는 중' : '도울 수 있습니다',
+    other: '이 창의 subdarak이 옛 판이라 상태를 알 수 없습니다. 이 PC에서 업데이트하세요',
   }[at]];
 }
 

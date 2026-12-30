@@ -8,6 +8,7 @@ import { openPicker } from './picker.js';
 import { closeQuestion, drawFetch } from './fetch.js';
 import { drawCards } from './cards.js';
 import { drawInstructions, drawSettings, openAdvanced } from './settings.js';
+import { initUpdate } from './update.js';
 
 let page = 'startup';
 let folder;
@@ -134,6 +135,7 @@ $('#cannot button').onclick = () => {
   openAdvanced(true);
 };
 initOrder(pick);
+initUpdate();
 $('#error button').onclick = () => error();
 for (const selector of ['#add', '#first button', '#more']) $(selector).onclick = () => pick();
 
