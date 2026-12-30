@@ -53,7 +53,7 @@ jobs:
       - name: 설치 파일
         working-directory: crates/gui
         shell: bash
-        run: npx --yes @tauri-apps/cli@2 build --target $TARGET --config tauri.bundle.conf.json --bundles ${{ matrix.bundle }} -- --jobs 4
+        run: npx --yes @tauri-apps/cli@2.13.1 build --target $TARGET --config tauri.bundle.conf.json --bundles ${{ matrix.bundle }} -- --jobs 4
       - uses: actions/upload-artifact@v4
         with:
           name: installer-${{ matrix.bundle }}
@@ -69,6 +69,7 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v5
       - uses: actions/download-artifact@v4
         with:
           pattern: installer-*
@@ -81,19 +82,4 @@ jobs:
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
           curl -fsSL -o installers/ffmpeg-9.1.tar.xz https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz
-          cat > /tmp/release-notes.md <<'NOTES'
-          **Windows** `.exe`, **Linux** `.deb`, **macOS** (Apple Silicon) `.dmg`. You need a graphics card with 8 GB of its own memory, or a Mac with 16 GB. The programs are not signed:
-          - Windows: if a warning appears, press "More info", then "Run anyway".
-          - macOS: move the app to Applications, then run `xattr -dr com.apple.quarantine /Applications/subdarak.app`
-
-          The Windows and macOS installers contain ffmpeg 9.1 (LGPL 2.1). Its source is `ffmpeg-9.1.tar.xz` below; how it was built is in `bundle/ffmpeg.sh` and `bundle/fetch.sh`.
-
-          ---
-
-          메모리 8GB 이상의 외장 그래픽카드(맥은 메모리 16GB 이상)가 필요합니다. 서명하지 않은 프로그램입니다.
-          - Windows: 실행 경고가 나오면 **추가 정보**, **실행**을 누릅니다.
-          - macOS: 앱을 응용 프로그램으로 옮긴 뒤 `xattr -dr com.apple.quarantine /Applications/subdarak.app`
-
-          Windows와 macOS 설치 파일에는 ffmpeg 9.1(LGPL 2.1)이 들어 있습니다. 원본은 아래 `ffmpeg-9.1.tar.xz`, 빌드한 방법은 `bundle/ffmpeg.sh`와 `bundle/fetch.sh`에 있습니다.
-          NOTES
-          gh release create "$RELEASE_TAG" installers/* --verify-tag --title "subdarak $RELEASE_TAG" --notes-file /tmp/release-notes.md
+          gh release create "$RELEASE_TAG" installers/* --verify-tag --title "subdarak $RELEASE_TAG" --notes-file bundle/release-notes.md

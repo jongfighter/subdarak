@@ -13,6 +13,13 @@ Open an [issue](../../issues) with what you did, what happened, your system and 
 5. A new model usually needs only a description file. To try one, put it into the `boxes` folder of the app folder (manual, section 17). To ship it with subdarak, add it to `boxes/` and to `BUILT_IN` in `crates/boxes/src/manual.rs`.
 6. If a screen or behaviour changes, change both manuals in `docs/`.
 
+## Making a release
+1. Raise `version` in `Cargo.toml` (the only place) and run `cargo check`, which writes it into `Cargo.lock`. Never publish the same number twice: installed copies compare it.
+2. Write what changed at the top of `bundle/release-notes.md`, in English and Korean.
+3. Push, wait for the build, then push the tag (`v0.2.0` for version 0.2.0). The release with all installers is made from the tag, and installed copies offer it by themselves.
+
+A fork that wants its own updates changes the address in `crates/boxes/src/release.rs`. To try an update before a release, set the environment variable `APP_RELEASES` to an address that answers like GitHub's `releases/latest`.
+
 What you contribute is published under [MIT-0](LICENSE), like the rest.
 
 ---
@@ -29,5 +36,12 @@ What you contribute is published under [MIT-0](LICENSE), like the rest.
 4. 코드 지침은 [AGENTS.md](AGENTS.md)에 있습니다.
 5. 새 모델은 대개 설명서 파일 하나면 됩니다. 써 보려면 앱 폴더의 `boxes`에 넣습니다(설명서 17장). subdarak에 함께 넣으려면 저장소의 `boxes/`에 더하고 `crates/boxes/src/manual.rs`의 `BUILT_IN`에도 적습니다.
 6. 화면이나 동작이 바뀌면 `docs/`의 두 설명서를 함께 고칩니다.
+
+## 판 내기
+1. `Cargo.toml`의 `version`을 올리고(여기 한 곳뿐입니다) `cargo check`를 돌려 `Cargo.lock`에도 적습니다. 깔린 프로그램이 번호를 견주므로 같은 번호로 두 번 내지 않습니다.
+2. `bundle/release-notes.md` 맨 위에 바뀐 점을 영어와 한국어로 적습니다.
+3. 올리고 빌드를 기다린 뒤 꼬리표를 올립니다(0.2.0이면 `v0.2.0`). 꼬리표에서 설치 파일이 든 릴리스가 만들어지고, 깔린 프로그램이 알아서 알려 줍니다.
+
+갈라 나온 저장소에서 따로 업데이트하려면 `crates/boxes/src/release.rs`의 주소를 바꿉니다. 내기 전에 업데이트를 해 보려면 환경 변수 `APP_RELEASES`에 GitHub의 `releases/latest`처럼 답하는 주소를 넣습니다.
 
 보내 주신 것은 나머지와 똑같이 [MIT-0](LICENSE)으로 공개됩니다.

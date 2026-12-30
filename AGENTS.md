@@ -32,3 +32,10 @@
 - 설계의 `core`(지휘자)는 여기서 `conductor`다. `core`는 Rust 표준 라이브러리의 이름이라 쓸 수 없다.
 - 제품 이름은 subdarak(서브다락)이다. 런타임 이름은 `crates/contract/src/lib.rs`의 `PRODUCT_NAME`에서 만든다. 실행 파일 이름은 `crates/app/Cargo.toml`의 `subdarak-cli`, `crates/gui/Cargo.toml`의 `subdarak`다. 창 이름은 `crates/gui/tauri.conf.json`, 묶기는 `crates/gui/tauri.bundle.conf.json`과 `.github/workflows/release.yml`에서도 같은 이름을 쓴다.
 - `boxes`의 코드는 모델 이름을 모른다. 모델에 딸린 것은 모두 설명서(`boxes/*.toml`)에 적는다.
+
+## 6. 판이 달라도 함께 돈다
+PC마다 판이 다를 수 있고, 새 판은 옛 판이 남긴 파일을 읽는다.
+- 주고받는 것(`contract`)과 저장하는 것(`Settings`, `ports::Queue`, `ports::Record`)은 **칸을 더하기만 한다.** 새 칸에는 `#[serde(default)]`를 붙이고, 있던 칸은 지우거나 이름과 뜻을 바꾸지 않는다.
+- 새 값(enum)은 옛 판이 읽지 못한다. 되도록 새 칸으로 더한다. `Button`과 `HelperState`에만 모르는 값을 받는 `Other`가 있고, 거기에 더하는 값에는 딸린 것을 두지 않는다. 새 `Tell`은 옛 판이 지나친다.
+- 들어 있는 모델 설명서(`boxes/*.toml`)의 이름과 그 모델 파일의 이름은 바꾸거나 지우지 않는다. 그것을 쓰던 사람이 다시 받게 된다. 권하는 것을 바꿀 때는 옛 것을 받아 둔 사람이 그것을 계속 쓰는지 본다(`Shelf::best`).
+- 같은 번호로 두 번 내지 않는다. 번호는 `Cargo.toml` 한 곳에 있다.
