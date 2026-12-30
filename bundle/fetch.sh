@@ -4,6 +4,8 @@ set -euo pipefail
 trap 'echo "묶음 준비 실패: $BASH_COMMAND" >&2' ERR
 LLAMA_VERSION=b13718
 FFMPEG_VERSION=9.1
+# 더 오래된 npm은 llama.cpp 웹 화면의 잠금 파일을 받아들이지 않는다.
+NPM_VERSION=11.21.3
 # llama.cpp 웹 화면에 쓰인 remark-math, rehype-katex는 꾸러미에 라이선스 글이 없다.
 REMARK_MATH_COMMIT=76c14978ff6805011b8c56727c54104a511b9055
 GST_PLUGIN_TAURI_VERSION=0.0.2
@@ -66,7 +68,7 @@ rm -rf "$WEB"
 mkdir -p "$WEB"
 fetch "https://github.com/ggml-org/llama.cpp/archive/refs/tags/$LLAMA_VERSION.tar.gz" "$WORK/llama-source.tar.gz"
 tar -xzf "$WORK/llama-source.tar.gz" -C "$WEB" --strip-components=1 "llama.cpp-$LLAMA_VERSION/ui"
-(cd "$WEB/ui/apps/chat" && npm ci --ignore-scripts --no-audit --no-fund)
+(cd "$WEB/ui/apps/chat" && npx --yes "npm@$NPM_VERSION" ci --ignore-scripts --no-audit --no-fund)
 mkdir -p "$WEB/ui/remarkjs/remark-math"
 fetch "https://raw.githubusercontent.com/remarkjs/remark-math/$REMARK_MATH_COMMIT/license" "$WEB/ui/remarkjs/remark-math/license"
 "$PYTHON" -B -X utf8 "$ROOT/bundle/ui_notices.py" "$WEB/ui" "$NOTICES/llama.cpp web interface"
