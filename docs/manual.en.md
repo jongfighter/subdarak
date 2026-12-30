@@ -76,7 +76,7 @@ Videos in subfolders belong to the folder. Hidden files are not shown. These vid
 ## 5. Making subtitles
 ![The folder screen with four films chosen](folder.png)
 
-Click a folder on the left. Each film shows whether it has subtitles: **자막 있음** (has subtitles), **다른 말 자막만 있음** (only in another language).
+Click a folder on the left. Each film shows whether it has subtitles: **자막 있음** (has subtitles in the language you translate into), **다른 말 자막만 있음** (only in another language).
 
 1. Tick films or subfolders. Tick nothing to take the **폴더 전체** (whole folder). **모두 고르기** (select all) and **선택 해제** (clear) help.
 2. Choose **전사와 번역** (both), **전사만** (transcribe only) or **번역만** (translate only).
@@ -95,6 +95,7 @@ You can change the AI at **전사 (말을 글로)** (transcription) and **번역
 - **정확한 전사** (accurate transcription) knows 14: Japanese, English, Chinese, Korean, Greek, Dutch, German, Vietnamese, Spanish, Arabic, Italian, Portuguese, Polish and French. Here you choose the spoken language yourself, so it has no **자동**. Even when **영상에서 쓰는 말** is set to **자동**, the list shows **일본어** (Japanese) first: check it before ordering.
 - Which transcription AI to choose: **정확한 전사** for films in one of those 14 languages when you choose the language yourself; **여러 언어 전사** for **자동** and for other languages.
 - Short cut-off speech is easily misheard, so neighbouring pieces are joined, heard once more, and that text is divided back into the original lines.
+- If a film has several sound tracks, the one in the language you chose is used. With **자동**, or when there is none in that language, it is the track marked as default. Commentary and audio description come last.
 - Songs marked with ♪ and lines of signs only are left out of the subtitles.
 - A line in which the AI repeats itself endlessly is asked again, and the repeats are cut short if it happens again. In the transcript, anything repeated six or more times in a row is cut to four.
 
@@ -112,13 +113,16 @@ The subtitles are made by generative AI and can be wrong. Use it only for videos
 
 They appear next to the video, named after it. The translation is `film.srt`, without a language mark (players open it by themselves); subtitles in the spoken language carry the mark, such as `film.ja.srt`. Each file is written when that step of the film is complete.
 
+The translation is laid out for reading. A sentence cut into short pieces becomes one subtitle, a line longer than about 20 Korean or 40 Latin characters is broken into two, and what does not fit into two lines becomes several subtitles. A short subtitle stays for at least one second if there is room after it. Subtitles in the spoken language are neither joined nor split.
+
 If a subtitle with the same language is already there, the old one is renamed by adding `.이전` (previous), for example `film.srt.이전`. Only one previous copy is kept. A translation made earlier as `film.ko.srt` counts as done; if you make it again, the new one is `film.srt` and the old one becomes `film.ko.srt.이전`.
 
 If `film.srt` holds another language (Korean, Japanese or English), it is renamed to that language, such as `film.ja.srt`, before the new translation is written. If the language cannot be told, it becomes `film.und.srt`, which is read as the spoken-language subtitle when there is none for the language you chose. If that name is taken, it becomes `film.srt.이전`.
 
 How existing subtitles are read:
 - `film.srt` without a language mark: if it is mostly Korean it counts as Korean, and if it has many common English words, as English. In the language you translate into, it counts as already translated. Other text is taken to be in the spoken language you chose (with **자동**, a subtitle of unknown language), and is translated as such. Check this if the file is in another language.
-- `.smi`, `.ass`, `.ssa`: counted as Korean subtitles. They are not read.
+- `.smi`: counted as Korean subtitles. They are not read.
+- `.ass`, `.ssa`: counted as Korean subtitles if there is Korean in the dialogue. They are not used as the original for a translation.
 
 ## 7. Pause, resume, first, cancel
 ![The list of work](queue.png)
@@ -129,6 +133,8 @@ How existing subtitles are read:
 - **취소** (cancel) takes it off the list. Finished subtitle files stay. If you order it again within 30 days, it continues where it was.
 - **모두 일시정지** (pause all) and **이어서** at the bottom act on everything.
 
+**최근에 만든 자막** (recently made) below the list holds up to 20 finished films, newest first. **탐색기에서 보기** (show in Explorer, section 11) opens the folder with the film selected.
+
 The small piece in progress is finished first; if that takes over 10 seconds it is dropped and done again later.
 
 On Windows, when another program such as a game uses the graphics card heavily (30% or more for over 10 seconds), subdarak rests by itself. The AI leaves the graphics memory and **다른 프로그램이 그래픽카드를 쓰는 동안 쉽니다** (resting while another program uses the graphics card) is shown. It goes on once that program is closed or has hardly used the card for a minute; press **이어서** to go on at once. On Linux and macOS, press **모두 일시정지** before a game and **이어서** afterwards. Only that PC's graphics card rests, so the PCs sharing the work (section 15) go on meanwhile.
@@ -138,7 +144,9 @@ While there is work, subdarak keeps the PC from going to sleep.
 ## 8. Closing the window and the tray
 Closing the window does not stop the work. subdarak goes to the tray (menu bar on a Mac). To open it again, choose **열기** (open) in the icon's menu (on Windows, clicking the icon is enough). The menu has **열기** (open), **모두 일시정지** / **모두 이어서** (pause or resume all) and **종료** (quit, stops the work). The tray always acts on this PC.
 
-Some Linux desktops have no tray. There the window really closes, but the work goes on in the background. To stop it, run `subdarak-cli quit`.
+When everything you ordered is finished while the window is closed, a notification says **자막을 다 만들었습니다** (all subtitles are made). If some films had problems, it says how many.
+
+Some Linux desktops have no tray. There the window really closes, but the work goes on in the background, and there is no notification. To stop it, run `subdarak-cli quit`.
 
 ## 9. After a restart or a missing disk
 The list and the progress are saved. Open subdarak and it goes on where it was. What you paused stays paused. If it had stopped because of a problem, it starts paused: press **이어서**.
@@ -159,7 +167,7 @@ Press **목록에서 빼기** (remove from the list) when you have read it.
 **문제** (problems) appears on the left when something went wrong with a film. The others go on. The films are in two groups, and each shows its name, the reason and the folder it is in.
 
 - **자막을 다 만들지 못한 영상** (subtitles not finished): read the reason, then press **다시 시도** (try again) or **목록에서 빼기** (remove from the list). If the language could not be recognised, choose it and press **이 말로 다시** (again in this language).
-- **자막은 만들었지만 빈 곳이 있는 영상** (subtitles made, with gaps): read the reason, then press **목록에서 빼기**.
+- **자막은 만들었지만 빈 곳이 있는 영상** (subtitles made, with gaps): read the reason, then press **목록에서 빼기**. Either the sound was broken (section 10), or the translation AI gave no answer for some lines, shown like **번역하지 못한 대사가 3줄 있습니다 (12분, 35분)** (3 lines could not be translated, at minutes 12 and 35). Those lines are missing from the subtitles.
 
 **탐색기에서 보기** (show in Explorer; **Finder에서 보기** on macOS, **폴더에서 보기**, show in folder, on Linux) opens the folder with the film selected. The button is not there while you control another PC. **목록에서 빼기** deletes nothing from the disk.
 
