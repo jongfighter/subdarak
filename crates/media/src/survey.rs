@@ -9,7 +9,7 @@ use contract::{Settings, Target, Video};
 use ports::{Fail, Found};
 
 use crate::files::{check_mounted, folder_root, is_hidden, join_inside, nat_cmp, nfc, video_stem};
-use crate::subtitles::Subs;
+use crate::subtitles::{Subs, plain};
 
 pub(crate) fn survey(
     settings: &Settings,
@@ -83,10 +83,12 @@ fn walk(
         // 심볼릭 링크 순환을 피하려고 실제 폴더만 내려간다.
         if entry.file_type().is_ok_and(|t| t.is_dir()) {
             items.push((name, path, true));
-        } else if video_stem(&name).is_none() {
-            subs.add(&name, path);
-        } else if fs::metadata(&path).is_ok_and(|m| m.is_file()) {
-            items.push((name, path, false));
+        } else if plain(&entry) {
+            if video_stem(&name).is_none() {
+                subs.add(&name, path);
+            } else {
+                items.push((name, path, false));
+            }
         }
     }
     items.sort_by(|a, b| nat_cmp(&a.0, &b.0));

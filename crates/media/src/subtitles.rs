@@ -24,11 +24,20 @@ pub(crate) struct Subs {
     other: HashSet<String>,
 }
 
+/// 파이프 같은 것은 읽다가 멈추므로 보통 파일만 본다. 링크만 따라가 확인한다.
+pub(crate) fn plain(entry: &fs::DirEntry) -> bool {
+    entry.file_type().is_ok_and(|t| {
+        t.is_file() || t.is_symlink() && fs::metadata(entry.path()).is_ok_and(|m| m.is_file())
+    })
+}
+
 impl Subs {
     pub(crate) fn read(dir: &Path) -> Subs {
         let mut subs = Subs::default();
         for entry in fs::read_dir(dir).into_iter().flatten().flatten() {
-            subs.add(&entry.file_name().to_string_lossy(), entry.path());
+            if plain(&entry) {
+                subs.add(&entry.file_name().to_string_lossy(), entry.path());
+            }
         }
         subs
     }
@@ -197,7 +206,9 @@ pub(crate) fn write(
     // 영상 이름이 길어도 되게 짧은 이름을 쓴다.
     let tmp = parent.join(format!(".{}.tmp", std::process::id()));
 
-    let write_res = File::create(&tmp).and_then(|mut f| {
+    // 이 이름이 링크면 따라가서 남의 파일을 덮어쓴다. 지우고 새로 만든다.
+    let _ = fs::remove_file(&tmp);
+    let write_res = File::create_new(&tmp).and_then(|mut f| {
         f.write_all(content.as_bytes())?;
         f.flush()
     });
@@ -309,5 +320,33 @@ mod tests {
             Some("a.zh.srt".into())
         );
         assert_eq!(subs(&["a.en.srt"]).done("a", AUTO, "ko"), (true, false));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_link_at_the_temporary_name_is_not_followed() {
+        let dir = std::env::temp_dir().join(format!("link-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let other = dir.join("other");
+        fs::write(&other, "keep").unwrap();
+        let tmp = dir.join(format!(".{}.tmp", std::process::id()));
+        std::os::unix::fs::symlink(&other, tmp).unwrap();
+        let settings = Settings {
+            folders: vec![contract::Folder {
+                id: 1,
+                path: dir.display().to_string(),
+            }],
+            ..Settings::default()
+        };
+        write(
+            &settings,
+            &Video(1, "a.mp4".into()),
+            Kind::Translate,
+            "ko",
+            &[],
+        )
+        .unwrap();
+        assert_eq!(fs::read_to_string(&other).unwrap(), "keep");
+        fs::remove_dir_all(dir).unwrap();
     }
 }

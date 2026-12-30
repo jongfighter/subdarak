@@ -209,7 +209,7 @@ fn mdat(file: &mut File) -> io::Result<Option<(u64, u64)>> {
             };
             return Ok(Some((at + skip, long)));
         }
-        if long < skip || !head[4..8].iter().all(u8::is_ascii_alphanumeric) {
+        if long < skip || long > size - at || !head[4..8].iter().all(u8::is_ascii_alphanumeric) {
             break;
         }
         at += long;
@@ -357,4 +357,17 @@ impl Loose {
         }
         Ok(())
     }
+}
+
+#[cfg(test)]
+#[test]
+fn box_lengths_that_wrap_around_come_back() {
+    let path = std::env::temp_dir().join(format!("wrap-{}.mp4", std::process::id()));
+    let mut bytes = vec![0; 48];
+    bytes[..8].copy_from_slice(b"\0\0\0\x20ftyp");
+    bytes[32..40].copy_from_slice(b"\0\0\0\x01free");
+    bytes[40..].copy_from_slice(&(u64::MAX - 31).to_be_bytes());
+    std::fs::write(&path, bytes).unwrap();
+    assert!(Loose::scan(&path).unwrap().is_none());
+    std::fs::remove_file(path).unwrap();
 }
