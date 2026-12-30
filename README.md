@@ -50,8 +50,6 @@ xattr -dr com.apple.quarantine /Applications/subdarak.app
 
 터미널에서는 `subdarak-cli update`를 실행합니다.
 
-0.1.0에는 이 단추가 없으므로 새 설치 파일을 한 번 직접 받아 설치합니다. Linux와 macOS에서는 먼저 트레이 메뉴의 **종료**로 subdarak을 끕니다.
-
 ## 첫 자막 만들기
 
 1. subdarak을 열고 **폴더 고르기**를 누릅니다. 영상이 있는 폴더로 들어가 **이 폴더 더하기**를 누릅니다.
@@ -66,8 +64,8 @@ xattr -dr com.apple.quarantine /Applications/subdarak.app
 - 폴더 전체나 선택한 영상의 자막을 한 번에 만듭니다. 번역 없이 원어 자막만 만들어도 됩니다.
 - 작업 도중에 일시정지하거나 순서를 바꿉니다. 컴퓨터를 껐다 켜도 subdarak이 중단한 곳부터 이어서 처리합니다.
 - 소리가 깨진 영상이라도 subdarak이 읽을 수 있는 구간에는 자막을 만들고, 빠진 구간이 1분을 넘으면 빠진 분량을 알려 줍니다.
-- Hugging Face의 다른 번역 모델은 이름만 입력해 추가합니다.
-- 집 안 다른 컴퓨터를 원격으로 다루거나, 두 컴퓨터에 영상을 나눠 작업을 맡깁니다. 0.2.0부터는 버전이 다른 컴퓨터끼리도 원격 제어와 작업 나누기를 할 수 있습니다.
+- Hugging Face의 다른 번역 모델은 이름만 입력해 추가합니다. 다만 GGUF 형식만 추가할 수 있습니다.
+- 집 안 다른 컴퓨터를 원격으로 다루거나, 두 컴퓨터에 영상을 나눠 작업을 맡깁니다. 버전이 다른 컴퓨터끼리도 보통은 원격 제어와 작업 나누기를 할 수 있습니다. 버전이 호환되지 않으면 어느 컴퓨터를 업데이트해야 하는지 창에서 알려 줍니다.
 
 ## 주의할 점
 
@@ -90,7 +88,7 @@ xattr -dr com.apple.quarantine /Applications/subdarak.app
 나머지 10가지 언어는 설정에서 Index-Translate 9B로 바꿔 번역합니다.
 
 > [!IMPORTANT]
-> 기본 번역 모델 PLaMo(Built with PLaMo)는 개인이 취미나 학술로 쓸 때 무료입니다. 업무나 영리 목적으로 쓰려면 개인도 회사도 Preferred Networks에 미리 등록해야 합니다. 본인이나 계열사 가운데 직전 회계연도 매출이 10억 엔을 넘는 곳이 있으면 별도 상업 라이선스가 필요합니다. 18세 미만은 법정대리인의 동의가 있어야 합니다. 자세한 조건은 [PLaMo Community License](https://plamo.preferredai.jp/info/plamo-community-license-en)에 있습니다.
+> 기본 번역 모델 PLaMo(Built with PLaMo)는 개인이 취미나 학술로 쓸 때 무료입니다. 업무나 영리 목적으로 쓰려면 개인도 회사도 Preferred Networks에 미리 등록해야 합니다. 소속 조직 안에서 쓰는 것도 업무 목적으로 봅니다. 본인이나 계열사 가운데 직전 회계연도 매출이 10억 엔을 넘는 곳이 있으면 별도 상업 라이선스가 필요합니다. 18세 미만은 사는 나라에서도 아직 미성년자일 때만 법정대리인의 동의가 있어야 합니다. 자세한 조건은 [PLaMo Community License](https://plamo.preferredai.jp/info/plamo-community-license-en)에 있습니다.
 
 ## 개발자 안내
 

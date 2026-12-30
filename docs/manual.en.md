@@ -45,7 +45,7 @@ When there is a new version, the top of the window says **subdarak …이 나왔
 - If macOS stops it, allow subdarak under **System Settings > Privacy & Security > App Management** and press the button again. After an update macOS may ask again whether subdarak may use the network or open folders.
 - In a terminal: `subdarak-cli update` (on Windows it is in `%LOCALAPPDATA%\subdarak`, on a Mac in `/Applications/subdarak.app/Contents/MacOS`). `subdarak-cli version` prints your version.
 
-You can also install a downloaded file over the old version. The Windows installer replaces it without questions and opens subdarak. On Linux, open the window again after installing. On macOS, quit first (tray icon, **종료**, quit), then replace the app. 0.1.0 has no **업데이트** button, so do it this way once, and quit first on Linux too.
+You can also install a downloaded file over the old version. The Windows installer replaces it without questions and opens subdarak. On Linux, open the window again after installing. On macOS, quit first (tray icon, **종료**, quit), then replace the app.
 
 ### Removing
 If you turned on **다른 PC에서 제어** (control from another PC) under **고급 설정** (advanced settings), turn it off first. This removes the automatic start. Removing the program alone does not remove it.
@@ -135,7 +135,7 @@ How existing subtitles are read:
 **하는 일** (work) on the left lists what is left, in the order it will be done, one film at a time (one per PC if you turn on **일을 나눌 PC**, section 15).
 - **일시정지** (pause) and **이어서** (resume) on a film. **묶음** (batch) buttons act on everything ordered together.
 - **먼저** (first) moves it to the top.
-- **취소** (cancel) takes it off the list. Finished subtitle files stay. If you order it again within 30 days, it continues where it was.
+- **취소** (cancel) takes it off the list. Finished subtitle files stay. If you order it again within 30 days of the last work on it, it continues where it was.
 - **모두 일시정지** (pause all) and **이어서** at the bottom act on everything.
 
 **최근에 만든 자막** (recently made) below the list holds up to 20 finished films, newest first. **탐색기에서 보기** (show in Explorer, section 11) opens the folder with the film selected.
@@ -174,7 +174,7 @@ Press **목록에서 빼기** (remove from the list) when you have read it.
 - **자막을 다 만들지 못한 영상** (subtitles not finished): read the reason, then press **다시 시도** (try again) or **목록에서 빼기** (remove from the list). If the language could not be recognised, choose it and press **이 말로 다시** (again in this language).
 - **자막은 만들었지만 빈 곳이 있는 영상** (subtitles made, with gaps): read the reason, then press **목록에서 빼기**. Either the sound was broken (section 10), or the translation AI gave no answer for some lines, shown like **번역하지 못한 대사가 3줄 있습니다 (12분, 35분)** (3 lines could not be translated, at minutes 12 and 35). Those lines are missing from the subtitles.
 
-**탐색기에서 보기** (show in Explorer; **Finder에서 보기** on macOS, **폴더에서 보기**, show in folder, on Linux) opens the folder with the film selected. The button is not there while you control another PC. **목록에서 빼기** deletes nothing from the disk.
+**탐색기에서 보기** (show in Explorer; **Finder에서 보기** on macOS, **폴더에서 보기**, show in folder, on Linux) opens the folder with the film selected. The button is not there while you control another PC. **목록에서 빼기** (take off the list) deletes neither the film nor its subtitles.
 
 ## 12. Settings (**설정**)
 ### AI models (**AI 모델**)
@@ -191,7 +191,7 @@ Press **목록에서 빼기** (remove from the list) when you have read it.
 
 Choose **여러 언어 전사** for **자동** and for languages **정확한 전사** does not know. **정확한 전사** is Cohere Transcribe by Cohere, under Apache-2.0.
 
-**정확한 번역** and **빠른 번역** are PLaMo 3 Translate by Preferred Networks (Built with PLaMo), under the PLaMo Community License. Personal (non-profit) and academic use is free. For business or profit, individuals too must register with the maker first. If you or any affiliate had revenue or sales above 1 billion yen in the most recent fiscal year, a separate commercial licence is needed. Under 18, a legal guardian must consent. The full terms are in the [PLaMo Community License](https://plamo.preferredai.jp/info/plamo-community-license-en). The two translation AI that follow instructions are under Apache-2.0.
+**정확한 번역** and **빠른 번역** are PLaMo 3 Translate by Preferred Networks (Built with PLaMo), under the PLaMo Community License. Personal (non-profit) and academic use is free. For business (also inside a company only) or profit, individuals too must register with the maker first. If you or any affiliate had revenue or sales above 1 billion yen in the most recent fiscal year, a separate commercial licence is needed. If you are under 18 and not yet of age in your country, a legal guardian must consent. The full terms are in the [PLaMo Community License](https://plamo.preferredai.jp/info/plamo-community-license-en). The two translation AI that follow instructions are under Apache-2.0.
 
 - **받기** (download): only downloads. When done it shows **받아 둠** (downloaded).
 - **쓰기** (use): switches to this AI. The one in use shows **쓰는 중** (in use).
@@ -212,9 +212,9 @@ When the graphics memory has room, the transcription AI and the translation AI s
 
 ### Advanced settings (**고급 설정**)
 At the bottom, closed until you click it. Nothing here needs changing.
-- **번역 지시** (translation instructions): the text that tells the translating AI what tone to use. It exists only with **지시를 따르는 번역** and with an AI you added by name. **정확한 번역** and **빠른 번역** take no instructions, so a text you saved is not used with them. After **저장** (save) it applies from the next lines translated. **기본으로 되돌리기** restores the default. From Japanese to Korean, lines that are clearly polite or casual (존댓말 or 반말) in the original follow it whatever is written here.
+- **번역 지시** (translation instructions): the text that tells the translating AI what tone to use. It exists only with **지시를 따르는 번역** and with an AI you added by name. **정확한 번역** and **빠른 번역** take no instructions, so a text you saved is not used with them. After **저장** (save) it applies from the next lines translated. **기본으로 되돌리기** restores the default. From Japanese to Korean, subdarak tries to keep lines polite or casual (존댓말 or 반말) as in the original when that is clear there, whatever is written here.
 - **여러 PC 쓰기** (using several PCs): section 15.
-- **파일 위치** (file locations): **모델 폴더** (where the AI is kept: **고르기** to choose, or type it and press **저장**; changing it moves the downloaded AI files to the new folder, and it cannot be changed during a download or a move), **엔진** (engine, the `llama-server` program) and **ffmpeg** (leave empty to find them automatically).
+- **파일 위치** (file locations): **모델 폴더** (where the AI is kept: **고르기** to choose, or type it and press **저장**; changing it moves the AI files in it, also those you put there yourself, to the new folder, and it cannot be changed during a download or a move), **엔진** (engine, the `llama-server` program) and **ffmpeg** (leave empty to find them automatically).
 
 ## 13. Frequent problems
 | Message | What it means and what to do |
@@ -281,7 +281,7 @@ After that A shows B's folders, list and settings. Subtitles are made by B with 
 - A connected PC is listed at the top left on A, together with **이 PC** (this PC). **허용 대기** means waiting to be allowed; **disconnected** means it cannot be reached.
 - **×** on A removes B from A's list. On B, **빼기** (remove) under **고급 설정 > 허용한 기기** (allowed devices) forgets A.
 - The switch for 다른 PC에서 제어 can only be changed on the PC itself. Updating is also done on the PC itself.
-- The two PCs may have different versions. If one of them does not know something, the window says which PC to update.
+- PCs with different versions can usually work together. If they do not fit, the window says which PC to update.
 - A PC you allowed can change this PC's settings, even which programs it runs. Allow only PCs you trust.
 - The window opens the other PC you used last when it starts. Click **이 PC** to see your own. Opening the window continues this PC's work even while it shows another PC.
 - A PC with 다른 PC에서 제어 on starts subdarak by itself: on Windows and Linux when the PC starts, on a Mac when you log in. On Windows, folders on a network drive (NAS) cannot be opened when started this way. When started this way under an account that is not an administrator, it does not rest by itself for a game: press **모두 일시정지** before a game and **이어서** afterwards.

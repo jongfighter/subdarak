@@ -50,8 +50,6 @@ When a new version is available, a notice bar appears at the top of the window. 
 
 From a terminal, run `subdarak-cli update`.
 
-Version 0.1.0 does not have this button, so download and install the new installer once yourself. On Linux and macOS, quit subdarak first using **종료** (Quit) in the tray menu.
-
 ## Making your first subtitles
 
 The window is currently in Korean only. The [manual](docs/manual.en.md) lists the English meaning of every button.
@@ -68,8 +66,8 @@ Detailed settings and troubleshooting are covered in the [manual](docs/manual.en
 - Process a whole folder or selected videos at once. You can also transcribe spoken-language subtitles without translating.
 - Pause jobs or reorder the queue at any time. Even if you shut down your computer, subdarak picks up where it left off next time.
 - For videos with damaged audio, subdarak still subtitles every readable section and reports how much is missing if more than a minute is lost.
-- Add other Hugging Face translation models simply by entering their names.
-- Control subdarak on another computer on your home network, or split videos across two computers. Starting with 0.2.0, remote control and job splitting also work between computers running different versions.
+- Add other Hugging Face translation models simply by entering their names. However, only models in GGUF format can be added.
+- Control subdarak on another computer on your home network, or split videos across two computers. Remote control and job splitting usually work between computers running different versions as well. If the versions are incompatible, the window tells you which computer to update.
 
 ## Good to know
 
@@ -92,7 +90,7 @@ Transcription and translation models are downloaded from Hugging Face on first u
 To translate the remaining 10 languages, switch to Index-Translate 9B in Settings.
 
 > [!IMPORTANT]
-> The default translation model, PLaMo (Built with PLaMo), is free for hobby or academic use by individuals. For business or commercial use, both individuals and companies must register with Preferred Networks in advance. A separate commercial license is required if you or any affiliate had revenue exceeding 1 billion yen in the previous fiscal year. Anyone under 18 must have a legal guardian's consent. See the [PLaMo Community License](https://plamo.preferredai.jp/info/plamo-community-license-en) for full terms.
+> The default translation model, PLaMo (Built with PLaMo), is free for hobby or academic use by individuals. For business or for-profit use, both individuals and companies must register with Preferred Networks in advance. Use inside your own organization counts as business use. A separate commercial license is required if you or any affiliate had revenue exceeding 1 billion yen in the previous fiscal year. Anyone under 18 must have a legal guardian's consent only if they are also not yet of legal age in the country where they live. See the [PLaMo Community License](https://plamo.preferredai.jp/info/plamo-community-license-en) for full terms.
 
 ## For developers
 
