@@ -10,6 +10,7 @@ mod local;
 mod pipe_windows;
 mod remote;
 mod startup;
+mod update;
 
 use std::fs::{self, File};
 use std::io::{self, Write};
@@ -35,6 +36,11 @@ fn main() -> ExitCode {
         }
         Some("quit") => quit(&client::home()),
         Some("startup") => startup::command(),
+        Some("update") => update::command(std::env::args().nth(2).as_deref() == Some("--check")),
+        Some("version" | "--version") => {
+            println!("{}", contract::VERSION);
+            Ok(())
+        }
         _ => screen(&client::home()),
     };
     if let Err(e) = result {

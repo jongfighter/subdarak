@@ -13,6 +13,7 @@ pub mod listen;
 pub mod manual;
 pub mod pauses;
 mod pick;
+pub mod release;
 mod repeat;
 mod shelf;
 mod silero;
