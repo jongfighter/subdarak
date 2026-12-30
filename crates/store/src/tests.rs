@@ -46,6 +46,7 @@ fn everything_survives_a_write_and_a_read() {
             problem: Some("소리가 없습니다".to_owned()),
             finished: false,
         }],
+        made: vec![Video(3, "끝난 것.mkv".to_owned())],
     };
     files.save_settings(&settings).unwrap();
     files.save_queue(&queue).unwrap();

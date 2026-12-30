@@ -180,6 +180,7 @@ impl State {
                         known = from.clone();
                     }
                 }
+                self.queue.made.retain(|made| made != &video);
                 self.queue.works.push(Work {
                     video,
                     batch,

@@ -122,6 +122,22 @@ impl Rig {
         self.ask(order(folder, both)).await;
     }
 
+    /// 영상이 목록에서 빠졌다는 알림이 올 때까지 받은 만든 목록
+    pub async fn made(&mut self) -> Vec<Video> {
+        tokio::time::timeout(Duration::from_secs(30), async {
+            let mut made = Vec::new();
+            loop {
+                match self.tells.recv().await.expect("알림 길이 닫힘") {
+                    Tell::Made(all) => made = all,
+                    Tell::Works { gone, .. } if !gone.is_empty() => return made,
+                    _ => {}
+                }
+            }
+        })
+        .await
+        .expect("빠짐 알림이 오지 않음")
+    }
+
     pub async fn problem(&mut self) -> String {
         tokio::time::timeout(Duration::from_secs(30), async {
             loop {

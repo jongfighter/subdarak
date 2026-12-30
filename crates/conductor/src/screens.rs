@@ -203,6 +203,7 @@ impl State {
             stop: self.stop.clone(),
             batches,
             works,
+            made: self.queue.made.clone(),
             progress: self.progress(boxes),
             listen_languages: boxes.languages(contract::Kind::Listen),
             translate_languages: boxes.targets(),
@@ -272,6 +273,10 @@ impl State {
         }
         if next.batches != old.batches {
             self.broadcast(Tell::Batches(next.batches.clone()));
+        }
+        // 남은 일이 줄기 전에 무엇을 만들었는지 알 수 있게 `Works` 보다 먼저 보낸다.
+        if next.made != old.made {
+            self.broadcast(Tell::Made(next.made.clone()));
         }
         let before: HashMap<_, _> = old.works.iter().map(|work| (&work.video, work)).collect();
         let changed: Vec<_> = next

@@ -2,7 +2,7 @@
 use std::time::Duration;
 
 use client::Client;
-use client::contract::{Ask, Kind, Overview, PRODUCT_NAME, Scope, Stop};
+use client::contract::{Ask, Kind, Overview, PRODUCT_NAME, Scope, State, Stop, Video};
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Manager, WindowEvent};
@@ -162,6 +162,7 @@ async fn monitor(icon: TrayIcon, pause: MenuItem<tauri::Wry>) -> Result<(), Stri
     let mut last = PRODUCT_NAME.to_owned();
     let mut action = None;
     let mut asking = None;
+    let mut seen: Option<Seen> = None;
     loop {
         tokio::time::sleep(Duration::from_secs(1)).await;
         let local = {
@@ -193,6 +194,16 @@ async fn monitor(icon: TrayIcon, pause: MenuItem<tauri::Wry>) -> Result<(), Stri
             }
             asking = knock.cloned();
         }
+        // 연결이 끊긴 때는 건너뛰고 마지막에 본 것과 견준다.
+        if let Some(o) = overview {
+            let app = icon.app_handle();
+            let hidden = *app.state::<Hidden>().borrow();
+            let (now, said) = ended(seen.as_ref(), o, hidden);
+            if let Some(said) = said {
+                notify(app, &said);
+            }
+            seen = Some(now);
+        }
         let next = overview.map(|o| if halted(o) { RESUME } else { PAUSE });
         if action != next {
             pause
@@ -209,6 +220,46 @@ async fn monitor(icon: TrayIcon, pause: MenuItem<tauri::Wry>) -> Result<(), Stri
             last = line;
         }
     }
+}
+
+/// 1초마다 본 것
+struct Seen {
+    /// 남은 영상. 일시정지한 것도 남은 것이다.
+    left: usize,
+    problems: usize,
+    made: Vec<Video>,
+    /// 창이 숨은 동안 자막을 다 만들었거나 문제가 늘었다
+    news: bool,
+}
+
+/// 남은 일이 창이 숨은 동안 끝났으면 알릴 말. 취소만 한 것은 알리지 않는다.
+fn ended(before: Option<&Seen>, o: &Overview, hidden: bool) -> (Seen, Option<String>) {
+    let problem = |work: &&_| matches!(work, State::Problem(_));
+    let states = o.works.iter().map(|work| &work.state);
+    let problems = states.filter(problem).count();
+    let left = o.works.len() - problems;
+    let news = hidden
+        && before.is_some_and(|before| {
+            before.news
+                || problems > before.problems
+                || o.made.iter().any(|video| !before.made.contains(video))
+        });
+    let done = left == 0 && before.is_some_and(|before| before.left > 0);
+    let said = (done && news).then(|| {
+        if problems == 0 {
+            "자막을 다 만들었습니다.".into()
+        } else {
+            format!("자막 만들기를 마쳤습니다. 문제가 있는 영상이 {problems}편 있습니다.")
+        }
+    });
+    let now = Seen {
+        left,
+        problems,
+        made: o.made.clone(),
+        // 남은 일이 없으면 다음 일부터 새로 본다.
+        news: news && left > 0,
+    };
+    (now, said)
 }
 
 fn tooltip(overview: Option<&Overview>) -> String {
@@ -246,4 +297,58 @@ fn tooltip(overview: Option<&Overview>) -> String {
         },
     };
     format!("{PRODUCT_NAME}: {status}")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use client::contract::WorkView;
+
+    #[test]
+    fn says_once_when_the_work_ends_behind_a_hidden_window() {
+        let work = |name: &str, state| WorkView {
+            video: Video(1, name.into()),
+            batch: 1,
+            todo: vec![Kind::Listen],
+            done: vec![],
+            from: "ja".into(),
+            auto: false,
+            to: "ko".into(),
+            state,
+            can: vec![],
+        };
+        let look = |works: &[WorkView], made: &[&str]| Overview {
+            works: works.to_vec(),
+            made: made.iter().map(|&name| Video(1, name.into())).collect(),
+            ..Overview::default()
+        };
+        // 창이 숨은 채 차례로 본 것 가운데 마지막에 한 말
+        let said = |seen: &[Overview]| {
+            let mut last = (None, None);
+            for o in seen {
+                let (now, said) = ended(last.0.as_ref(), o, true);
+                last = (Some(now), said);
+            }
+            last.1
+        };
+        let both = look(
+            &[work("가", State::Working), work("나", State::Paused)],
+            &[],
+        );
+        // 먼저 하나를 만들고 남은 것을 취소해도 알린다. 사이에 끊긴 때는 보지 않는다.
+        let one = look(&[work("나", State::Paused)], &["가"]);
+        assert_eq!(
+            said(&[both.clone(), one, look(&[], &["가"])]).unwrap(),
+            "자막을 다 만들었습니다."
+        );
+        let broken = look(&[work("가", State::Problem("깨짐".into()))], &["나"]);
+        assert_eq!(
+            said(&[both.clone(), broken.clone()]).unwrap(),
+            "자막 만들기를 마쳤습니다. 문제가 있는 영상이 1편 있습니다."
+        );
+        assert_eq!(said(&[both.clone(), broken.clone(), broken.clone()]), None);
+        assert_eq!(said(&[both.clone(), look(&[], &[])]), None);
+        let (seen, _) = ended(None, &both, false);
+        assert_eq!(ended(Some(&seen), &broken, false).1, None);
+    }
 }

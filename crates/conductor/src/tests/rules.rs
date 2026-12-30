@@ -158,6 +158,64 @@ async fn a_film_with_holes_stays_with_its_subtitles_until_taken_off() {
 }
 
 #[tokio::test(start_paused = true)]
+async fn made_films_are_listed_newest_first_until_ordered_again() {
+    let mut rig = Rig::new(Queue::default(), vec![]);
+    rig.hello().await;
+    rig.order(true, false).await;
+    for (id, expected) in [(1, vec![v(1)]), (2, vec![v(2), v(1)])] {
+        for second in 0..3 {
+            rig.listen(id, f64::from(second)).await;
+            rig.release();
+        }
+        assert_eq!(rig.made().await, expected);
+    }
+    rig.restart().await;
+    assert_eq!(rig.overview().await.made, [v(2), v(1)]);
+    rig.media.written.lock().unwrap().clear();
+    rig.order(false, false).await;
+    assert_eq!(rig.queue().made, [v(2)]);
+    rig.ask(Ask::RemoveFolder { id: 1 }).await;
+    assert!(rig.queue().made.is_empty());
+    rig.stop().await;
+}
+
+#[tokio::test(start_paused = true)]
+async fn lines_left_untranslated_stay_as_a_notice_with_the_holes() {
+    let source: Vec<_> = (0..3).map(|index| line(1, index)).collect();
+    let saved = vec![
+        head(1),
+        Record::Listen {
+            listen: 3.0,
+            lines: source,
+        },
+        Record::Listened {
+            listened: true,
+            holes: Some(ports::Holes {
+                length: 600.0,
+                at: vec![(300.0, 120.0)],
+            }),
+        },
+        Record::Translate {
+            translate: 0,
+            lines: vec!["옮김".into(), String::new(), "옮김".into()],
+            to: "ko".into(),
+        },
+    ];
+    let film = work(1, vec![Kind::Listen, Kind::Translate]);
+    let mut rig = Rig::new(queued(vec![film]), vec![(v(1), saved)]);
+    rig.hello().await;
+    assert_eq!(
+        rig.problem().await,
+        "자막은 만들었습니다. 소리가 없거나 깨져 2분은 비어 있습니다 (5분)\n\
+         번역하지 못한 대사가 1줄 있습니다 (0분)"
+    );
+    let queue = rig.queue();
+    assert!(queue.works[0].finished);
+    assert!(queue.made.is_empty());
+    rig.stop().await;
+}
+
+#[tokio::test(start_paused = true)]
 async fn the_next_film_is_read_while_this_one_is_translated_and_let_go_when_paused() {
     let mut rig = Rig::new(Queue::default(), vec![]);
     rig.hello().await;

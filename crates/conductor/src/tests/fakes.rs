@@ -402,5 +402,6 @@ pub fn queued(works: Vec<Work>) -> Queue {
             total: works.len(),
         }],
         works,
+        made: Vec::new(),
     }
 }

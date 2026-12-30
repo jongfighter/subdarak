@@ -230,6 +230,8 @@ pub enum Tell {
     /// 전체가 멈췄거나(이유와 함께) 풀렸다
     Stop(Option<Stop>),
     Settings(Settings),
+    /// 자막을 다 만든 영상 전부. [`Tell::Works`] 보다 먼저 온다.
+    Made(Vec<Video>),
     /// 본체가 연 포트와 자동 시작 오류
     Remote {
         port: Option<u16>,
@@ -254,6 +256,9 @@ pub struct Overview {
     pub batches: Vec<BatchView>,
     /// 할 차례대로
     pub works: Vec<WorkView>,
+    /// 자막을 다 만든 영상. 새것부터.
+    #[serde(default)]
+    pub made: Vec<Video>,
     pub progress: Progress,
     /// 들을 수 있는 말과 번역할 말로 고를 수 있는 것 (ISO 부호)
     pub listen_languages: Vec<String>,

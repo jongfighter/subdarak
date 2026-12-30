@@ -12,6 +12,7 @@ pub(super) fn apply(view: &mut View, tell: Tell) {
         Tell::Progress(progress) => overview.progress = progress,
         Tell::Stop(stop) => overview.stop = stop,
         Tell::Settings(settings) => overview.settings = settings,
+        Tell::Made(made) => overview.made = made,
         Tell::KnockEnded => view.knock = None,
         Tell::Remote { port, reason } => {
             view.port = port;
@@ -77,10 +78,12 @@ mod tests {
             &mut view,
             Tell::Works {
                 changed: vec![b.clone(), d.clone()],
-                gone: vec![c.video],
+                gone: vec![c.video.clone()],
                 order: Some(vec![d.video.clone(), b.video.clone(), a.video.clone()]),
             },
         );
         assert_eq!(view.overview.works, [d, b, a]);
+        apply(&mut view, Tell::Made(vec![c.video.clone()]));
+        assert_eq!(view.overview.made, [c.video]);
     }
 }

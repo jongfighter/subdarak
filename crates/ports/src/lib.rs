@@ -61,6 +61,8 @@ pub struct Queue {
     pub paused: bool,
     pub batches: Vec<Batch>,
     pub works: Vec<Work>,
+    /// 자막을 다 만든 영상. 새것부터.
+    pub made: Vec<Video>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

@@ -147,6 +147,7 @@ impl State {
                 for video in inside {
                     self.remove(&video, true);
                 }
+                self.queue.made.retain(|video| video.0 != id);
                 let _ = self.save_queue(store);
                 self.persist_settings(settings, store, media.as_ref(), boxes.as_ref())
                     .map(|()| Answer::Done)

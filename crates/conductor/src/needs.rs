@@ -6,6 +6,9 @@ use ports::{Fail, Holes, Line, Media, Record, Store, Work};
 
 use crate::{State, holes};
 
+/// 만든 영상은 이만큼만 기억한다.
+const MADE: usize = 20;
+
 #[derive(Default)]
 pub(crate) struct Facts {
     pub lines: Vec<Line>,
@@ -108,10 +111,21 @@ impl Facts {
 }
 
 impl State {
-    /// 다 한 영상을 목록에서 치운다. 못 읽은 곳이 있으면 알리는 말과 함께 남긴다.
+    /// 다 한 영상을 목록에서 치우고 만든 것에 올린다.
+    /// 못 읽은 곳이나 못 옮긴 줄이 있으면 알리는 말과 함께 남긴다.
     pub fn conclude(&mut self, video: &Video) {
         let facts = self.facts.get(video);
-        let why = facts.and_then(|facts| facts.holes.as_ref().and_then(holes::sentence));
+        let why = facts.and_then(|facts| {
+            let sound = facts.holes.as_ref().and_then(holes::sentence);
+            // 번역 자막을 쓴 때만 센다.
+            let text = (facts.published.contains(&Kind::Translate))
+                .then(|| holes::untranslated(&facts.lines, &facts.translated))
+                .flatten();
+            let why: Vec<_> = [sound, text].into_iter().flatten().collect();
+            (!why.is_empty()).then(|| why.join("\n"))
+        });
+        // 들어 보니 자막이 이미 있던 영상은 만든 것이 없다.
+        let made = facts.is_some_and(|facts| !facts.published.is_empty());
         if let Some(why) = why {
             if let Some(left) = self.queue.works.iter_mut().find(|w| &w.video == video) {
                 left.problem = Some(why);
@@ -119,6 +133,11 @@ impl State {
             }
             self.facts.remove(video);
         } else {
+            if made {
+                self.queue.made.retain(|old| old != video);
+                self.queue.made.insert(0, video.clone());
+                self.queue.made.truncate(MADE);
+            }
             self.remove(video, false);
             self.retired.push(video.clone());
         }
