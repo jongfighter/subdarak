@@ -125,7 +125,7 @@ pub struct Translate {
     /// 말투. `prompt` 의 `{style}` 자리에 들어간다. 그 자리가 없는 모델은 번역 지시를 쓰지 않는다.
     #[serde(default)]
     pub style: String,
-    /// `{style}`, `{source_language}`, `{target_language}`, `{context_block}`, `{source_text}` 를 채운다.
+    /// `{style}`, `{source_language}`, `{target_language}`, `{source_text}` 를 채운다.
     pub prompt: String,
     /// 일본어를 한국어로 옮길 때만 쓴다.
     #[serde(default)]

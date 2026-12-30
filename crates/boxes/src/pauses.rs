@@ -91,14 +91,6 @@ impl Cutter {
     }
 }
 
-/// 16 kHz 모노 소리에서 말 조각들의 샘플 범위를 낸다.
-pub fn cut(sound: &[i16]) -> Vec<Range<usize>> {
-    let mut cutter = Cutter::new();
-    let mut speeches = cutter.push(sound);
-    speeches.extend(cutter.finish());
-    speeches
-}
-
 /// 앞뒤 여유로 얼마나 늘릴지. 사이가 좁으면 반씩 나눈다.
 fn padding(silence: usize) -> usize {
     if silence < 2 * PAD { silence / 2 } else { PAD }

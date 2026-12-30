@@ -315,8 +315,7 @@ impl Boxes for Shelf {
         own: Option<&str>,
     ) -> Result<Vec<String>, Fail> {
         let (manual, engine) = self.ready(Kind::Translate)?;
-        let done = translate(&engine, &manual, lines, from, to, own).await?;
-        Ok(done.lines)
+        translate(&engine, &manual, lines, from, to, own).await
     }
 
     fn cutter(&self, second: f64) -> PieceCutter {

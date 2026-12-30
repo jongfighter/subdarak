@@ -12,17 +12,6 @@ use crate::level::{Level, ends_polite, level, surely_casual};
 use crate::manual::{Levels, Manual, Translate, Work};
 use crate::repeat;
 
-/// 번역 결과. `lines` 는 입력과 같은 길이와 순서다.
-#[derive(Debug)]
-pub struct Translated {
-    /// 번역된 줄 (원래 비었거나 끝내 답이 없으면 빈 문자열)
-    pub lines: Vec<String>,
-    /// 한 번 더 따로 물은 줄 수
-    pub retried: usize,
-    /// 다시 물어도 답이 없었던 줄의 위치 (0부터)
-    pub missing: Vec<usize>,
-}
-
 /// 영상의 말을 모르는 AI 로 바꾼 뒤에 차례가 온 영상
 const DEAF: &str =
     "지금 고른 번역 AI는 이 영상의 말을 모릅니다. 지시를 따르는 번역으로 바꾸고 다시 시도하세요";
@@ -54,11 +43,11 @@ fn filled(
         .ok_or_else(|| Fail::ThisVideo(format!("이 모델이 모르는 언어: {to}")))?;
     Ok(instructed(spec, own)
         .replace("{source_language}", from_name)
-        .replace("{target_language}", to_name)
-        .replace("{context_block}", ""))
+        .replace("{target_language}", to_name))
 }
 
 /// `lines` 를 `from` 에서 `to` 로 번역한다. 언어는 ISO 부호. `own` 은 직접 쓴 번역 지시.
+/// 돌려주는 줄은 입력과 같은 길이와 순서다. 원래 비었거나 끝내 답이 없는 줄은 빈 글이다.
 pub async fn translate(
     engine: &Engine,
     manual: &Manual,
@@ -66,7 +55,7 @@ pub async fn translate(
     from: &str,
     to: &str,
     own: Option<&str>,
-) -> Result<Translated, Fail> {
+) -> Result<Vec<String>, Fail> {
     let Work::Translate(spec) = &manual.work else {
         return Err(Fail::ThisPc("번역 설명서가 아님".to_owned()));
     };
@@ -112,24 +101,19 @@ pub async fn translate(
     }
     retry.sort_by_key(|&(orig, ..)| orig);
 
-    let retried = retry.len();
-    let mut missing = Vec::new();
     if !retry.is_empty() {
         let singles = retry.into_iter().map(|(orig, src, runaway)| {
             ask_single(engine, manual, spec, &template, orig, src, runaway)
         });
-        let mut again: Vec<(usize, Option<String>)> = stream::iter(singles)
+        let again: Vec<(usize, Option<String>)> = stream::iter(singles)
             .buffer_unordered(manual.parallel)
             .try_collect()
             .await?;
-        again.sort_by_key(|&(orig, _)| orig);
         for (orig, text) in again {
             // 다시 물어도 가나가 남으면 앞뒤 줄을 보고 옮긴 첫 답을 둔다.
             let better = |text: &String| out[orig].is_empty() || !text.contains(is_kana);
             if let Some(text) = text.filter(better) {
                 out[orig] = text;
-            } else if out[orig].is_empty() {
-                missing.push(orig);
             }
         }
     }
@@ -145,11 +129,7 @@ pub async fn translate(
         return Err(Fail::ThisVideo(NOTHING.to_owned()));
     }
 
-    Ok(Translated {
-        lines: out,
-        retried,
-        missing,
-    })
+    Ok(out)
 }
 
 fn is_kana(c: char) -> bool {

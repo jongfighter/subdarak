@@ -89,6 +89,9 @@ fn sound(pieces: &[Piece]) -> Vec<i16> {
     out
 }
 
+/// 뒤 조각의 첫머리에 두는 여는 부호
+const OPENING: &str = "\"「『（(“‘¿¡$¥￥€£₩【《〈[";
+
 /// 이어 들은 글 `joined` 를 조각마다의 처음 글 `parts` 에 맞춰 나눈다.
 /// 두 글이 너무 다르면 없다. 글자를 받지 못한 조각은 처음 글 그대로다.
 fn divide(parts: &[&str], joined: &str) -> Option<Vec<String>> {
@@ -120,7 +123,6 @@ fn divide(parts: &[&str], joined: &str) -> Option<Vec<String>> {
         who[b] = Some(owners[a]);
     }
     let breaks = |c: char| "。！？!?…、,".contains(c) || c.is_whitespace();
-    let sticks = |c: char| !c.is_alphanumeric() && !c.is_whitespace() && !"「『（(".contains(c);
     let letters = |part| owners.iter().filter(|owner| **owner == part).count();
     let mut edges = vec![0];
     for n in 0..parts.len().saturating_sub(1) {
@@ -142,7 +144,8 @@ fn divide(parts: &[&str], joined: &str) -> Option<Vec<String>> {
         let aim = low as f64 + (high - low) as f64 * share;
         // 문장 부호 뒤가 있으면 겨눈 곳에 가까운 데, 없으면 처음 글의 글자 수 비율
         let nearest = (low..high)
-            .filter(|&at| breaks(text[at]) && (at + 1 == high || !breaks(text[at + 1])))
+            .filter(|&at| breaks(text[at]) && !in_number(&text, at))
+            .filter(|&at| at + 1 == high || !breaks(text[at + 1]))
             .map(|at| at + 1)
             .min_by(|&a, &b| (a as f64 - aim).abs().total_cmp(&(b as f64 - aim).abs()));
         let mut cut = match nearest {
@@ -156,11 +159,18 @@ fn divide(parts: &[&str], joined: &str) -> Option<Vec<String>> {
                 low + ((high - low) as f64 * share).round_ties_even() as usize
             }
         };
-        // 바로 뒤의 문장 부호와 글자에 붙는 표시(태국말 성조)는 앞 조각의 것이다.
-        while cut < text.len() && sticks(text[cut]) {
-            cut += 1;
+        // 숫자 안에서 잘렸으면 숫자 끝으로 옮긴다. 뒤 조각에 남는 글자가 없으면 그대로 둔다.
+        if cut > 0 && cut < text.len() && in_number(&text, cut - 1) && in_number(&text, cut) {
+            let end = (cut..text.len())
+                .find(|&at| !in_number(&text, at))
+                .unwrap_or(text.len());
+            let next = (n + 1..parts.len()).find(|&part| letters(part) > 0);
+            let mut after = places.iter().zip(&who).filter(|(at, _)| **at >= end);
+            if after.any(|(_, who)| who.is_some() && *who == next) {
+                cut = end;
+            }
         }
-        edges.push(cut.max(edges[n]));
+        edges.push(beside_marks(&text, cut).max(edges[n]));
     }
     edges.push(text.len());
     let divided = parts.iter().zip(edges.windows(2)).map(|(part, edge)| {
@@ -172,6 +182,39 @@ fn divide(parts: &[&str], joined: &str) -> Option<Vec<String>> {
         }
     });
     Some(divided.collect())
+}
+
+/// 숫자이거나 숫자 사이의 `,` `.` `:`
+fn in_number(text: &[char], at: usize) -> bool {
+    let digit = |at: usize| text.get(at).is_some_and(|c| c.is_numeric());
+    digit(at) || ",.:".contains(text[at]) && at > 0 && digit(at - 1) && digit(at + 1)
+}
+
+/// 자를 자리가 부호 묶음에 닿으면 앞뒤 조각의 몫이 갈리는 곳으로 옮긴다.
+/// 글자에 붙는 표시(태국말 성조)도 부호처럼 앞 조각의 것이다.
+fn beside_marks(text: &[char], cut: usize) -> usize {
+    let mark = |c: &&char| !c.is_alphanumeric() && !c.is_whitespace();
+    // 빈칸 앞에서 잘렸으면 그 뒤의 부호(프랑스말의 ` ?`)를 본다.
+    let next = cut + text[cut..].iter().take_while(|c| c.is_whitespace()).count();
+    let start = next - text[..next].iter().rev().take_while(mark).count();
+    let end = next + text[next..].iter().take_while(mark).count();
+    let spaced = start == 0 || text[start - 1].is_whitespace();
+    if start == end {
+        cut
+    } else if spaced && text[end - 1] == '«' {
+        // 프랑스말은 여는 따옴표 뒤도 띄운다.
+        start
+    } else if !text.get(end).is_some_and(|c| c.is_alphanumeric()) {
+        // 뒤에 글자가 붙지 않은 묶음은 닫는 것이라 앞 조각의 것이다.
+        end
+    } else if spaced {
+        start
+    } else {
+        // 글자 뒤의 묶음은 여는 부호부터 뒤 조각이다. `"` 는 닫는 부호이기도 해서 되돌아가지 않는다.
+        (start..end)
+            .find(|&at| OPENING.contains(text[at]) && (at >= next || text[at] != '"'))
+            .unwrap_or(end)
+    }
 }
 
 /// 두 글에 차례대로 함께 있는 가장 긴 글자들의 자리 짝
@@ -235,6 +278,61 @@ mod tests {
             None
         );
         assert_eq!(divide(&["창문을 열어", "주세요"], ""), None);
+    }
+
+    #[test]
+    fn marks_and_numbers_stay_with_their_words() {
+        let check = |parts: [&str; 2], joined: &str, expected: [&str; 2]| {
+            assert_eq!(divide(&parts, joined).unwrap(), expected, "{joined}");
+        };
+        let money = ["이건 얼마야", "500달러"];
+        for mark in ["$", "-", "-$", "“", "\"..."] {
+            let joined = format!("이건 얼마야 {mark}500달러");
+            check(money, &joined, ["이건 얼마야", &format!("{mark}500달러")]);
+        }
+        // 띄어 쓰지 않는 말, 거꾸로 선 물음표, 프랑스말의 띄운 물음표
+        let japanese = ["これはいくら", "500です"];
+        for mark in ["$", "“"] {
+            let joined = format!("これはいくら{mark}500です");
+            check(
+                japanese,
+                &joined,
+                ["これはいくら", &format!("{mark}500です")],
+            );
+        }
+        check(
+            ["me dijo", "donde estas"],
+            "me dijo ¿donde estas?",
+            ["me dijo", "¿donde estas?"],
+        );
+        check(
+            ["comment ça va", "bien merci"],
+            "comment ça va ? bien merci",
+            ["comment ça va ?", "bien merci"],
+        );
+        check(
+            ["stop", "he said"],
+            "\"Stop!\" he said.",
+            ["\"Stop!\"", "he said."],
+        );
+        check(
+            ["il a dit", "bonjour puis"],
+            "il a dit « Bonjour » puis",
+            ["il a dit", "« Bonjour » puis"],
+        );
+        check(
+            ["이거 먹어 봤어", "아니"],
+            "이거 먹어 봤어?!아니",
+            ["이거 먹어 봤어?!", "아니"],
+        );
+        check(
+            ["가격은 10", "000원이야"],
+            "가격은 10,000원이야",
+            ["가격은 10,000", "원이야"],
+        );
+        // 숫자뿐이면 옮길 데가 없다.
+        check(["1,2,3", "4,5,6"], "1,2,3,4,5,6", ["1,2,3,", "4,5,6"]);
+        check(["010123", "45678"], "01012345678", ["010123", "45678"]);
     }
 
     #[test]
