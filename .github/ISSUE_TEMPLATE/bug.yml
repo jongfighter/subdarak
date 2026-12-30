@@ -24,4 +24,4 @@ body:
     id: version
     attributes:
       label: subdarak 판 · Version
-      placeholder: v0.1.0
+      placeholder: 0.2.1
