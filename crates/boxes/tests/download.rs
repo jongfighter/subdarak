@@ -108,7 +108,7 @@ exit 1
         true
     };
     shelf.download(&names, stop).await.unwrap();
-    assert!(!models.join(".download").exists());
+    assert!(!models.join(".subdarak-download").exists());
     assert!(!home.join("download.pid").exists());
     fs::remove_dir_all(home).unwrap();
 }

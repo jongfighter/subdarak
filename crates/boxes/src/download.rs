@@ -15,7 +15,7 @@ use crate::leftover;
 use crate::manual::{Manual, ModelFile, Work};
 use crate::shelf::Shelf;
 
-const CACHE: &str = ".download";
+const CACHE: &str = ".subdarak-download";
 const KINDS: [Kind; 2] = [Kind::Listen, Kind::Translate];
 const FULL: &str = "디스크에 자리가 없습니다";
 
