@@ -10,7 +10,7 @@ Two words are used everywhere. **전사** (transcription) writes down what is sa
 - A 64-bit PC with Windows, a Debian-based Linux such as Ubuntu 24.04 or newer, or a Mac with Apple Silicon and macOS 13.3 or newer.
 - **Minimum: a separate graphics card with 8 GB of memory, or a Mac with 16 GB of memory.** With less, or with only the graphics built into the processor of a PC, subtitles cannot be made.
 - Disk space: 7.8 GB for the AI, plus the program.
-- Internet for installing and for getting the AI. After that the work is done on your PC. Only when you share the work with another PC are pieces of sound and dialogue sent to the PC you chose (section 15).
+- Internet for installing, updating and getting the AI. The subtitles are made on your PC. When the window opens, and once a day after that, subdarak asks GitHub whether there is a new version. It sends no information about you, and without internet it simply carries on. Only when you share the work with another PC are pieces of sound and dialogue sent to the PC you chose (section 15).
 
 What is downloaded, and from where:
 
@@ -40,7 +40,12 @@ xattr -dr com.apple.quarantine /Applications/subdarak.app
 macOS may ask whether subdarak may look for devices on your local network. It is needed for using another PC (section 15).
 
 ### A new version
-Install the new file over the old one. Your settings, list and AI stay. The Windows installer closes subdarak by itself. On Linux and macOS, quit first from the tray icon (**종료**, quit), or with `subdarak-cli quit`.
+When there is a new version, the top of the window says **subdarak …이 나왔습니다** (subdarak … is out). Press **업데이트** (update): it is downloaded and installed, and the window opens again. Your settings, list and AI stay, and the work goes on. **바뀐 점** (what changed) opens the list of changes in your browser; **나중에** (later) hides the line until the window is started again. Your version is at the very bottom of **설정** (settings).
+- On Linux the system asks for an administrator.
+- If macOS stops it, allow subdarak under **System Settings > Privacy & Security > App Management** and press the button again. After an update macOS may ask again whether subdarak may use the network or open folders.
+- In a terminal: `subdarak-cli update` (on Windows it is in `%LOCALAPPDATA%\subdarak`, on a Mac in `/Applications/subdarak.app/Contents/MacOS`). `subdarak-cli version` prints your version.
+
+You can also install a downloaded file over the old version. The Windows installer replaces it without questions and opens subdarak. On Linux, open the window again after installing. On macOS, quit first (tray icon, **종료**, quit), then replace the app. 0.1.0 has no **업데이트** button, so do it this way once, and quit first on Linux too.
 
 ### Removing
 If you turned on **다른 PC에서 제어** (control from another PC) under **고급 설정** (advanced settings), turn it off first. This removes the automatic start. Removing the program alone does not remove it.
@@ -240,6 +245,10 @@ At the bottom, closed until you click it. Nothing here needs changing.
 | `새로 할 영상이 없습니다` | Everything chosen is done or already listed. Tick **이미 된 것도 다시**. |
 | `…편은 아직 …로 번역하는 중이라 뺐습니다` | Those films are being translated into the other language. Order again when done. |
 | `스위치는 바꿨지만 관리자 실행이 허용되지 않았습니다` | Windows: the administrator question was refused. Turn the switch off and on and allow it. |
+| `관리자 허용을 받지 못해 업데이트하지 않았습니다` | You refused the system's administrator question. Press **업데이트** again and allow it. |
+| `macOS가 막았습니다. …` | Allow subdarak under **System Settings > Privacy & Security > App Management**, then press **업데이트** again (section 2). |
+| `두 PC의 subdarak 판이 달라 연결할 수 없습니다. …` | The two PCs have versions that do not fit together. Update both (section 2). |
+| `연결한 PC의 subdarak이 …` | The two PCs have different versions. Update the PC that is named: `그 PC` is the other one, `이 PC` is yours. Everything else keeps working. |
 | `subdarak이 꺼졌습니다` | The program doing the work on this PC has stopped. Press **다시 켜기** (start again); the work continues. |
 | `subdarak에 연결하지 못했습니다`, `disconnected` | The program doing the work did not start, or the other PC cannot be reached. Press **다시 연결** (reconnect) or restart subdarak on that PC. |
 
@@ -255,6 +264,7 @@ The app folder:
 | `queue.json`, `work/` | the list and the progress |
 | `models/` | the AI (unless you chose another folder) |
 | `boxes/` | your own description files |
+| `update/` | the last installer that was downloaded; you may delete it |
 | `core.log`, `engine-listen.log`, `engine-translate.log` | logs; they start over each time |
 | `pcs.json`, `device`, `key` | other PCs you connected to, this PC's number, this PC's number for being recognised by PCs that allowed it |
 
@@ -270,7 +280,8 @@ Skip this if you use one PC. Say PC **B** does the work and you sit at PC **A**.
 After that A shows B's folders, list and settings. Subtitles are made by B with B's AI, next to B's videos.
 - A connected PC is listed at the top left on A, together with **이 PC** (this PC). **허용 대기** means waiting to be allowed; **disconnected** means it cannot be reached.
 - **×** on A removes B from A's list. On B, **빼기** (remove) under **고급 설정 > 허용한 기기** (allowed devices) forgets A.
-- The switch for 다른 PC에서 제어 can only be changed on the PC itself.
+- The switch for 다른 PC에서 제어 can only be changed on the PC itself. Updating is also done on the PC itself.
+- The two PCs may have different versions. If one of them does not know something, the window says which PC to update.
 - A PC you allowed can change this PC's settings, even which programs it runs. Allow only PCs you trust.
 - The window opens the other PC you used last when it starts. Click **이 PC** to see your own. Opening the window continues this PC's work even while it shows another PC.
 - A PC with 다른 PC에서 제어 on starts subdarak by itself: on Windows and Linux when the PC starts, on a Mac when you log in. On Windows, folders on a network drive (NAS) cannot be opened when started this way. When started this way under an account that is not an administrator, it does not rest by itself for a game: press **모두 일시정지** before a game and **이어서** afterwards.
@@ -289,6 +300,8 @@ Two PCs are enough: **B** has the films and **C** lends its graphics card. Both 
   - **그 PC가 쉬고 있거나 자기 일을 합니다** (that PC is resting or busy with its own work): leave it. If you paused C, press **이어서** on C.
   - **그 PC에 쓸 AI가 없거나 자막을 만들 수 없는 PC입니다** (no AI to use there, or it cannot make subtitles): download the transcription and translation AI on C.
   - **그 PC의 전사 AI로는 이 영상을 할 수 없습니다** (its transcription AI cannot do this film): B does that film. For C to take it too, choose **여러 언어 전사** (many languages) as C's transcription AI.
+  - **이 창의 subdarak이 옛 판이라 상태를 알 수 없습니다** (this window is too old to know the state): update the PC you are sitting at.
+  - **두 PC의 subdarak 판이 달라 연결할 수 없습니다** (the versions do not fit together): update both B and C.
   - **도울 수 있습니다** (ready to help), **돕는 중** (helping): nothing to do.
 - While C helps, a line at the bottom shows C's film and progress, and C shows **…의 영상을 돕는 중** (helping with …'s films).
 - To stop sharing, untick C on B or turn off **다른 PC에서 제어** on C. **빼기** on C alone makes B ask to connect again.

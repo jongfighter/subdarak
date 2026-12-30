@@ -18,7 +18,7 @@ Making subtitles requires a computer that meets the minimums below and 7.8 GB of
 | Debian-based Linux (Ubuntu 24.04 or newer, etc.) | Dedicated graphics card (8 GB of dedicated memory or more) |
 | macOS 13.3 or newer | Apple Silicon, 16 GB of memory or more |
 
-An internet connection is only needed to download the installer and the initial models. All subtitle processing runs locally on your computer.
+An internet connection is needed for installation, updates, and downloading models. When you open the window and once a day after that, subdarak checks GitHub for a new version. It sends no user information, and if there is no internet connection it simply skips the check. All subtitle processing runs locally on your computer.
 
 ## Installation
 
@@ -44,6 +44,14 @@ Open the `.dmg` file, move the app to your Applications folder, and run this com
 xattr -dr com.apple.quarantine /Applications/subdarak.app
 ```
 
+### Updating
+
+When a new version is available, a notice bar appears at the top of the window. Click **업데이트** (Update) there, and subdarak downloads and installs the new version and reopens the window. Any job in progress continues, and your settings and models stay intact.
+
+From a terminal, run `subdarak-cli update`.
+
+Version 0.1.0 does not have this button, so download and install the new installer once yourself. On Linux and macOS, quit subdarak first using **종료** (Quit) in the tray menu.
+
 ## Making your first subtitles
 
 The window is currently in Korean only. The [manual](docs/manual.en.md) lists the English meaning of every button.
@@ -61,7 +69,7 @@ Detailed settings and troubleshooting are covered in the [manual](docs/manual.en
 - Pause jobs or reorder the queue at any time. Even if you shut down your computer, subdarak picks up where it left off next time.
 - For videos with damaged audio, subdarak still subtitles every readable section and reports how much is missing if more than a minute is lost.
 - Add other Hugging Face translation models simply by entering their names.
-- Control subdarak on another computer on your home network, or split videos across two computers.
+- Control subdarak on another computer on your home network, or split videos across two computers. Starting with 0.2.0, remote control and job splitting also work between computers running different versions.
 
 ## Good to know
 
