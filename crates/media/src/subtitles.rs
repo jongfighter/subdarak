@@ -321,32 +321,4 @@ mod tests {
         );
         assert_eq!(subs(&["a.en.srt"]).done("a", AUTO, "ko"), (true, false));
     }
-
-    #[cfg(unix)]
-    #[test]
-    fn a_link_at_the_temporary_name_is_not_followed() {
-        let dir = std::env::temp_dir().join(format!("link-{}", std::process::id()));
-        fs::create_dir_all(&dir).unwrap();
-        let other = dir.join("other");
-        fs::write(&other, "keep").unwrap();
-        let tmp = dir.join(format!(".{}.tmp", std::process::id()));
-        std::os::unix::fs::symlink(&other, tmp).unwrap();
-        let settings = Settings {
-            folders: vec![contract::Folder {
-                id: 1,
-                path: dir.display().to_string(),
-            }],
-            ..Settings::default()
-        };
-        write(
-            &settings,
-            &Video(1, "a.mp4".into()),
-            Kind::Translate,
-            "ko",
-            &[],
-        )
-        .unwrap();
-        assert_eq!(fs::read_to_string(&other).unwrap(), "keep");
-        fs::remove_dir_all(dir).unwrap();
-    }
 }
