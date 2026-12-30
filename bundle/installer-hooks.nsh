@@ -2,7 +2,7 @@
 !macro NSIS_HOOK_PREINSTALL
   ${If} ${FileExists} "$INSTDIR\subdarak-cli.exe"
     ; 트레이에 숨은 창이 있으면 파일을 바꿀 수 없다.
-    nsExec::Exec 'taskkill /F /IM subdarak.exe'
+    nsExec::Exec '"$SYSDIR\taskkill.exe" /F /IM subdarak.exe'
     Pop $0
     nsExec::Exec '"$INSTDIR\subdarak-cli.exe" quit'
     Pop $0
@@ -13,7 +13,7 @@
 !macro NSIS_HOOK_PREUNINSTALL
   ${If} ${FileExists} "$INSTDIR\subdarak-cli.exe"
     ; 트레이에 숨은 창이 있으면 파일을 바꿀 수 없다.
-    nsExec::Exec 'taskkill /F /IM subdarak.exe'
+    nsExec::Exec '"$SYSDIR\taskkill.exe" /F /IM subdarak.exe'
     Pop $0
     nsExec::Exec '"$INSTDIR\subdarak-cli.exe" quit'
     Pop $0

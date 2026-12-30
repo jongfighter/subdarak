@@ -11,7 +11,7 @@ on:
         default: all
         options: [all, deb, nsis, dmg]
 permissions:
-  contents: write
+  contents: read
 jobs:
   package:
     strategy:
@@ -38,7 +38,7 @@ jobs:
         if: runner.os != 'Linux'
         with:
           path: bundle/work/ffmpeg-built-*
-          key: ffmpeg-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('bundle/fetch.sh', 'bundle/ffmpeg.sh') }}
+          key: ffmpeg-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('bundle/fetch.sh', 'bundle/ffmpeg.sh', 'bundle/ffmpeg_notices.py') }}
       - name: 엔진과 ffmpeg
         shell: bash
         run: bash bundle/fetch.sh
@@ -63,9 +63,11 @@ jobs:
             target/${{ env.TARGET }}/release/bundle/${{ matrix.bundle }}/*.dmg
           if-no-files-found: error
   publish:
-    if: github.ref_type == 'tag'
+    if: github.event_name == 'push' && github.ref_type == 'tag'
     needs: package
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write
     steps:
       - uses: actions/download-artifact@v4
         with:
