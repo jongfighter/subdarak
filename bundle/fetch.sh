@@ -9,7 +9,9 @@ NPM_VERSION=11.21.3
 # llama.cpp 웹 화면에 쓰인 remark-math, rehype-katex는 꾸러미에 라이선스 글이 없다.
 REMARK_MATH_COMMIT=76c14978ff6805011b8c56727c54104a511b9055
 GST_PLUGIN_TAURI_VERSION=0.0.2
-GSTREAMER_RS_VERSION=0.25.4
+# 그 플러그인에만 들어가는 크레이트
+GST_CRATES=(gstreamer-0.25.4 gstreamer-base-0.25.4 muldiv-1.0.1 kstring-2.0.5 atomic_refcell-0.1.14
+  option-operations-0.6.1 num-traits-0.2.19 num-integer-0.1.47 num-rational-0.4.2)
 PLAMO_REVISION=ac627e5679d01c716bddea731fa310a1b57f1d43
 FFMPEG_ARCHIVE="ffmpeg-$FFMPEG_VERSION.tar.xz"
 FFMPEG_URL="https://ffmpeg.org/releases/$FFMPEG_ARCHIVE"
@@ -83,12 +85,11 @@ if [[ "$PLATFORM" == ubuntu-* ]]; then
     echo "libgsttauriasset.so: gst-plugin-tauri $GST_PLUGIN_TAURI_VERSION, https://github.com/tauri-apps/tauri-gstreamer-plugin"
     echo
     cat "$GST/LICENSE-MIT"
-    for crate in gstreamer gstreamer-base; do
-      name="$crate-$GSTREAMER_RS_VERSION"
-      fetch "https://static.crates.io/crates/$crate/$name.crate" "$GST/$name.crate"
-      tar -xzf "$GST/$name.crate" -C "$GST" "$name/COPYRIGHT" "$name/LICENSE-MIT"
-      printf '\n%s\n\n' "$crate $GSTREAMER_RS_VERSION, https://crates.io/crates/$crate"
-      cat "$GST/$name/COPYRIGHT" "$GST/$name/LICENSE-MIT"
+    for name in "${GST_CRATES[@]}"; do
+      fetch "https://static.crates.io/crates/${name%-*}/$name.crate" "$GST/$name.crate"
+      tar -xzf "$GST/$name.crate" -C "$GST"
+      printf '\n%s\n\n' "$name, https://crates.io/crates/${name%-*}"
+      find "$GST/$name" -maxdepth 1 -type f \( -name 'COPYRIGHT*' -o -name 'LICENSE*' \) -exec cat {} +
     done
   } > "$NOTICES/GStreamer plugin"
 fi
