@@ -1,0 +1,27 @@
+subdarak 사용 조건
+
+subdarak은 MIT-0이며 무료로 쓸 수 있습니다.
+
+이 설치 파일에는 Microsoft Visual C++ 런타임 파일 셋(msvcp140.dll, vcruntime140.dll, vcruntime140_1.dll)이 들어 있습니다. 저작권은 Microsoft Corporation에 있으며 MIT-0이 아닙니다.
+- 이 프로그램과 함께만 쓸 수 있습니다.
+- 고치거나, 역분석, 디컴파일, 분해하거나, 기술적 제한을 피해 쓰면 안 됩니다.
+- 따로 떼어 배포, 게시, 대여, 임대하거나 팔면 안 됩니다. Microsoft의 표시를 지우면 안 됩니다.
+- 법을 어기는 데 쓰면 안 되며, 수출 규제를 지켜야 합니다.
+- Microsoft는 이 파일들을 어떤 보증도 없이 있는 그대로 제공하며, 법이 허용하는 한 어떤 손해도 책임지지 않습니다.
+
+그 밖의 모든 구성 요소의 조건은 engine\licenses\THIRD-PARTY.txt에 있습니다.
+
+--------------------------------------------------
+
+subdarak terms of use
+
+subdarak is MIT-0 and free to use.
+
+This installer contains three Microsoft Visual C++ runtime files (msvcp140.dll, vcruntime140.dll, vcruntime140_1.dll). They are copyright Microsoft Corporation and are not under MIT-0.
+- They may be used only together with this program.
+- You may not modify, reverse engineer, decompile or disassemble them, or work around their technical limitations.
+- You may not distribute, publish, rent, lease or sell them separately, or remove Microsoft's notices.
+- You may not use them in any way that is against the law, and you must follow export laws.
+- Microsoft provides them as is, without any warranty, and to the extent the law allows is not liable for any damages.
+
+The terms of all other parts are in engine\licenses\THIRD-PARTY.txt.
