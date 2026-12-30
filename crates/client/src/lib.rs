@@ -59,7 +59,7 @@ const OFFLINE: &str = "subdarak과 연결이 끊겼습니다";
 impl Client {
     /// `home` 의 본체에 붙는다. 본체가 없으면 `program core` 를 떼어 놓고 띄운 뒤 붙는다.
     pub async fn connect(home: &Path, program: &Path) -> Result<Self, String> {
-        let hello = greeting(home)?;
+        let hello = local_greeting(home)?;
         let stream = local::first(home, program)
             .await
             .map_err(|e| format!("subdarak 연결 실패: {e}"))?;
@@ -74,7 +74,7 @@ impl Client {
         else {
             return Ok(None);
         };
-        Self::attach(home, program, stream, greeting(home)?)
+        Self::attach(home, program, stream, local_greeting(home)?)
             .await
             .map(Some)
     }
@@ -188,6 +188,13 @@ fn greeting(home: &Path) -> Result<Ask, String> {
     let Device { name, .. } = identity(home)?;
     // `device` 번호는 누구에게나 알려 주므로, 허용받은 PC 를 알아보는 번호는 따로 둔다.
     let device = number(home, "key").map_err(|e| format!("기기 번호 파일 오류: {e}"))?;
+    Ok(Ask::Hello { device, name })
+}
+
+/// 이 PC의 본체에는 `key` 를 보내지 않는다.
+fn local_greeting(home: &Path) -> Result<Ask, String> {
+    let Device { name, .. } = identity(home)?;
+    let device = "local".into();
     Ok(Ask::Hello { device, name })
 }
 
