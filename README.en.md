@@ -4,7 +4,7 @@
 
 subdarak is a desktop program that makes subtitles for your videos. Choose a video folder to transcribe speech in 30 languages, such as Japanese, English, and Chinese, and translate it into Korean or English.
 
-Finished subtitles are saved next to each video: `video.srt` for the translation and `video.ja.srt` for the spoken language. Both speech recognition and translation run on your own graphics card, so neither your videos nor their dialogue are sent to external servers. You do not need to know anything about AI models. The default settings work right away.
+Finished subtitles are saved next to each video: `video.srt` for the translation and `video.ja.srt` for the spoken language. Both speech recognition and translation run on your own graphics card, so neither your videos nor their dialogue are sent to external servers. However, if you turn on sharing work with another computer (off by default), audio clips and dialogue are sent to the computer you choose. You do not need to know anything about AI models. The default settings work right away.
 
 ![Folder view with four videos selected](docs/folder.png)
 
@@ -72,7 +72,7 @@ Detailed settings and troubleshooting are covered in the [manual](docs/manual.en
 
 ## Models
 
-The models are not bundled with the installer; subdarak downloads them from Hugging Face on first use. Unless you change them, subdarak automatically uses the default transcription and translation models.
+Transcription and translation models are downloaded from Hugging Face on first use. A small model that detects speech segments (Silero VAD) is bundled with the installer. Unless you change them, subdarak automatically uses the default transcription and translation models.
 
 | Stage | Model | Languages | License |
 |---|---|---|---|
@@ -84,7 +84,7 @@ The models are not bundled with the installer; subdarak downloads them from Hugg
 To translate the remaining 10 languages, switch to Index-Translate 9B in Settings.
 
 > [!IMPORTANT]
-> The default translation model, PLaMo (Built with PLaMo), is free for personal use, but business use requires registration with Preferred Networks. Companies with annual revenue exceeding 1 billion yen must enter a separate contract with Preferred Networks. See the [PLaMo Community License](https://plamo.preferredai.jp/info/plamo-community-license-en) for full terms.
+> The default translation model, PLaMo (Built with PLaMo), is free for hobby or academic use by individuals. For business or commercial use, both individuals and companies must register with Preferred Networks in advance. A separate commercial license is required if you or any affiliate had revenue exceeding 1 billion yen in the previous fiscal year. Anyone under 18 must have a legal guardian's consent. See the [PLaMo Community License](https://plamo.preferredai.jp/info/plamo-community-license-en) for full terms.
 
 ## For developers
 
@@ -98,13 +98,15 @@ cargo run -p gui            # launch the window (run cargo build first)
 cargo run -p app            # launch the terminal interface
 ```
 
+On Windows, install Visual Studio C++ Build Tools (Desktop development with C++) first; on macOS, run `xcode-select --install` first.
+
 On Linux, install the required packages first:
 
 ```sh
 sudo apt install build-essential libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libxdo-dev libssl-dev
 ```
 
-When running from a source build, subdarak looks for `ffmpeg`, along with `llama-server` and `llama` from [llama.cpp](https://github.com/ggml-org/llama.cpp) (b13718 or newer), on your `PATH`.
+When running from a source build, subdarak looks for `ffmpeg`, along with `llama-server` and `llama` from [llama.cpp](https://github.com/ggml-org/llama.cpp) (b13718 or newer), on your `PATH`. Place `llama` and `llama-server` in the same folder and add that folder to `PATH` (`ffmpeg` can be anywhere on `PATH`).
 
 ### Contributing
 

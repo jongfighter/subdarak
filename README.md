@@ -4,7 +4,7 @@
 
 subdarak은 영상 자막을 만드는 데스크톱 프로그램입니다. 영상 폴더를 고르면 일본어, 영어, 중국어 등 30가지 언어의 대사를 글로 받아 적고(전사), 한국어나 영어로 번역합니다.
 
-완성한 자막은 영상과 같은 폴더에 저장하며, 번역본은 `영상.srt`, 원어본은 `영상.ja.srt` 이름으로 만듭니다. 음성 인식과 번역을 모두 내 컴퓨터 그래픽카드로 처리하므로 영상과 대사를 외부 서버로 보내지 않습니다. AI 모델을 몰라도 기본 설정 그대로 바로 쓰면 됩니다.
+완성한 자막은 영상과 같은 폴더에 저장하며, 번역본은 `영상.srt`, 원어본은 `영상.ja.srt` 이름으로 만듭니다. 음성 인식과 번역을 모두 내 컴퓨터 그래픽카드로 처리하므로 영상과 대사를 외부 서버로 보내지 않습니다. 다만 다른 컴퓨터와 일을 나누도록 켜면 고른 컴퓨터로 소리 조각과 대사를 보내며, 기본은 꺼져 있습니다. AI 모델을 몰라도 기본 설정 그대로 바로 쓰면 됩니다.
 
 ![영상 네 편을 고른 폴더 화면](docs/folder.png)
 
@@ -70,7 +70,7 @@ xattr -dr com.apple.quarantine /Applications/subdarak.app
 
 ## 사용하는 모델
 
-모델은 설치 파일에 들어 있지 않으며, 처음 쓸 때 subdarak이 Hugging Face에서 내려받습니다. 모델을 따로 고르지 않아도 subdarak이 기본 전사·번역 모델 두 가지를 자동으로 씁니다.
+전사와 번역 모델은 처음 쓸 때 subdarak이 Hugging Face에서 내려받습니다. 말소리 구간을 찾는 작은 모델(Silero VAD)은 설치 파일에 들어 있습니다. 모델을 따로 고르지 않아도 subdarak이 기본 전사·번역 모델 두 가지를 자동으로 씁니다.
 
 | 단계 | 모델 | 지원 언어 | 라이선스 |
 |---|---|---|---|
@@ -82,7 +82,7 @@ xattr -dr com.apple.quarantine /Applications/subdarak.app
 나머지 10가지 언어는 설정에서 Index-Translate 9B로 바꿔 번역합니다.
 
 > [!IMPORTANT]
-> 기본 번역 모델 PLaMo(Built with PLaMo)는 개인에게 무료이지만, 회사 업무에 쓰려면 Preferred Networks에 등록해야 합니다. 연 매출 10억 엔 초과 회사는 Preferred Networks와 별도로 계약해야 합니다. 자세한 조건은 [PLaMo Community License](https://plamo.preferredai.jp/info/plamo-community-license-en)에 있습니다.
+> 기본 번역 모델 PLaMo(Built with PLaMo)는 개인이 취미나 학술로 쓸 때 무료입니다. 업무나 영리 목적으로 쓰려면 개인도 회사도 Preferred Networks에 미리 등록해야 합니다. 본인이나 계열사 가운데 직전 회계연도 매출이 10억 엔을 넘는 곳이 있으면 별도 상업 라이선스가 필요합니다. 18세 미만은 법정대리인의 동의가 있어야 합니다. 자세한 조건은 [PLaMo Community License](https://plamo.preferredai.jp/info/plamo-community-license-en)에 있습니다.
 
 ## 개발자 안내
 
@@ -96,13 +96,15 @@ cargo run -p gui            # 창 실행 (cargo build 먼저 실행)
 cargo run -p app            # 터미널 화면 실행
 ```
 
+Windows는 Visual Studio C++ Build Tools(Desktop development with C++), macOS는 `xcode-select --install`이 먼저 필요합니다.
+
 Linux에서는 빌드하기 전에 필수 패키지를 먼저 설치합니다.
 
 ```sh
 sudo apt install build-essential libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libxdo-dev libssl-dev
 ```
 
-직접 빌드해 실행할 때 subdarak은 `ffmpeg`와 [llama.cpp](https://github.com/ggml-org/llama.cpp)(b13718 이상)의 `llama-server`, `llama`를 환경 변수 `PATH`에서 찾습니다.
+직접 빌드해 실행할 때 subdarak은 `ffmpeg`와 [llama.cpp](https://github.com/ggml-org/llama.cpp)(b13718 이상)의 `llama-server`, `llama`를 환경 변수 `PATH`에서 찾습니다. `llama`와 `llama-server`는 같은 폴더에 두고 그 폴더를 `PATH`에 넣습니다(`ffmpeg`는 `PATH` 어디에 있어도 됩니다).
 
 ### 참여하기
 

@@ -10,7 +10,7 @@ body:
     id: what
     attributes:
       label: 무엇을 했고 어떻게 됐나요? · What did you do, and what happened?
-      description: 창에 나온 까닭이 있으면 그대로 옮겨 주세요. · Copy the reason shown in the window, if any.
+      description: 창에 나온 까닭이 있으면 옮겨 주세요. 사용자 이름, 폴더 경로, 영상 이름은 지워 주세요. · Copy the reason shown in the window, if any, without your user name, folder paths and film names.
     validations:
       required: true
   - type: input

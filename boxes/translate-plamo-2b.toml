@@ -2,7 +2,7 @@
 kind = "translate"    # 하는 일
 engine = "llama.cpp"
 title = "빠른 번역"
-about = "더 빨리 끝나고 조금 덜 정확합니다. 회사 일에 쓰려면 만든 곳에 등록해야 합니다."
+about = "더 빨리 끝나고 조금 덜 정확합니다. 일이나 돈벌이에 쓰려면 만든 곳에 등록해야 합니다."
 maker = "Preferred Networks"
 licence = "PLaMo Community License (plamo.preferredai.jp/info/plamo-community-license-en)"
 page = "https://huggingface.co/mradermacher/plamo-3-translate-2b-GGUF"

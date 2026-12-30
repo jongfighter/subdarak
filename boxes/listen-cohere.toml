@@ -19,7 +19,7 @@ system = "<|clean|><|{language}|>"
 # 이 초 안에 이어지는 조각은 이만큼까지 붙여 한 번 더 듣는다
 join = { gap = 1.0, most = 20.0 }
 
-[languages]           # ISO 부호 = 모델이 아는 이름. auto 가 없다: 말을 알아보지 못한다
+[languages]           # ISO 부호 = 모델이 아는 이름. auto 가 없다: 말을 직접 고른다
 ar = "ar"
 de = "de"
 el = "el"

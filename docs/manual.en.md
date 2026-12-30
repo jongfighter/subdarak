@@ -10,7 +10,7 @@ Two words are used everywhere. **전사** (transcription) writes down what is sa
 - A 64-bit PC with Windows, a Debian-based Linux such as Ubuntu 24.04 or newer, or a Mac with Apple Silicon and macOS 13.3 or newer.
 - **Minimum: a separate graphics card with 8 GB of memory, or a Mac with 16 GB of memory.** With less, or with only the graphics built into the processor of a PC, subtitles cannot be made.
 - Disk space: 7.8 GB for the AI, plus the program.
-- Internet for installing and for getting the AI. After that the work is done on your PC.
+- Internet for installing and for getting the AI. After that the work is done on your PC. Only when you share the work with another PC are pieces of sound and dialogue sent to the PC you chose (section 15).
 
 What is downloaded, and from where:
 
@@ -45,10 +45,10 @@ Install the new file over the old one. Your settings, list and AI stay. The Wind
 ### Removing
 If you turned on **다른 PC에서 제어** (control from another PC) under **고급 설정** (advanced settings), turn it off first. This removes the automatic start. Removing the program alone does not remove it.
 - Windows: remove subdarak in the system's list of installed apps. Tick the box for deleting the app data to delete settings and AI too.
-- Linux: `sudo apt remove subdarak`, then delete `~/.local/share/subdarak`.
+- Linux: quit with `subdarak-cli quit`, run `sudo apt remove subdarak`, then delete `~/.local/share/subdarak`. If you ever turned on **다른 PC에서 제어**, the setting that keeps your services running after you log out (linger) stays on; if nothing else needs it, turn it off with `loginctl disable-linger`.
 - macOS: quit, move the app to the Trash, then delete `~/Library/Application Support/subdarak`.
 
-Subtitle files next to your videos are never removed.
+If you changed the **모델 폴더** (model folder), delete the AI files in that folder yourself. Subtitle files next to your videos are never removed.
 
 ## 3. First start and getting the AI
 Open subdarak. It says **영상이 있는 폴더를 고르세요** (choose the folder with your videos). Press **폴더 고르기** (choose a folder) to add it (section 4), tick films and press **자막 만들기** (make subtitles, section 5).
@@ -92,7 +92,7 @@ You can change the AI at **전사 (말을 글로)** (transcription) and **번역
 - The other 10 (Cantonese, Greek, Danish, Romanian, Macedonian, Swedish, Czech, Turkish, Portuguese and Finnish) need **지시를 따르는 번역** (translation that follows instructions). It translates all 30.
 - **자동** listens to a few places of the film and takes the language with the most words. Some films start with an advertisement in another language, so the first 2 minutes count only when there is no speech after them. The result is shown like **일본어(자동)** (Japanese, automatic). A film with mixed languages is written down in one of them.
 - If it got it wrong, choose the language yourself, tick **이미 된 것도 다시** (do finished ones again) and press **자막 만들기**.
-- **정확한 전사** (accurate transcription) knows 14: Japanese, English, Chinese, Korean, Greek, Dutch, German, Vietnamese, Spanish, Arabic, Italian, Portuguese, Polish and French. It cannot tell which language is spoken, so it has no **자동**. Even when **영상에서 쓰는 말** is set to **자동**, the list shows **일본어** (Japanese) first: check it before ordering.
+- **정확한 전사** (accurate transcription) knows 14: Japanese, English, Chinese, Korean, Greek, Dutch, German, Vietnamese, Spanish, Arabic, Italian, Portuguese, Polish and French. Here you choose the spoken language yourself, so it has no **자동**. Even when **영상에서 쓰는 말** is set to **자동**, the list shows **일본어** (Japanese) first: check it before ordering.
 - Which transcription AI to choose: **정확한 전사** for films in one of those 14 languages when you choose the language yourself; **여러 언어 전사** for **자동** and for other languages.
 - Short cut-off speech is easily misheard, so neighbouring pieces are joined, heard once more, and that text is divided back into the original lines.
 - Songs marked with ♪ and lines of signs only are left out of the subtitles.
@@ -178,7 +178,7 @@ Press **목록에서 빼기** (remove from the list) when you have read it.
 
 Choose **여러 언어 전사** for **자동** and for languages **정확한 전사** does not know. **정확한 전사** is Cohere Transcribe by Cohere, under Apache-2.0.
 
-**정확한 번역** and **빠른 번역** are PLaMo 3 Translate by Preferred Networks (Built with PLaMo), under the PLaMo Community License. Personal use is free. Business use needs registration with the maker, and above 1 billion yen of yearly sales a contract. The two translation AI that follow instructions are under Apache-2.0.
+**정확한 번역** and **빠른 번역** are PLaMo 3 Translate by Preferred Networks (Built with PLaMo), under the PLaMo Community License. Personal (non-profit) and academic use is free. For business or profit, individuals too must register with the maker first. If you or any affiliate had revenue or sales above 1 billion yen in the most recent fiscal year, a separate commercial licence is needed. Under 18, a legal guardian must consent. The full terms are in the [PLaMo Community License](https://plamo.preferredai.jp/info/plamo-community-license-en). The two translation AI that follow instructions are under Apache-2.0.
 
 - **받기** (download): only downloads. When done it shows **받아 둠** (downloaded).
 - **쓰기** (use): switches to this AI. The one in use shows **쓰는 중** (in use).
@@ -263,6 +263,7 @@ After that A shows B's folders, list and settings. Subtitles are made by B with 
 - A connected PC is listed at the top left on A, together with **이 PC** (this PC). **허용 대기** means waiting to be allowed; **disconnected** means it cannot be reached.
 - **×** on A removes B from A's list. On B, **빼기** (remove) under **고급 설정 > 허용한 기기** (allowed devices) forgets A.
 - The switch for 다른 PC에서 제어 can only be changed on the PC itself.
+- A PC you allowed can change this PC's settings, even which programs it runs. Allow only PCs you trust.
 - The window opens the other PC you used last when it starts. Click **이 PC** to see your own. Opening the window continues this PC's work even while it shows another PC.
 - A PC with 다른 PC에서 제어 on starts subdarak by itself: on Windows and Linux when the PC starts, on a Mac when you log in. On Windows, folders on a network drive (NAS) cannot be opened when started this way. When started this way under an account that is not an administrator, it does not rest by itself for a game: press **모두 일시정지** before a game and **이어서** afterwards.
 - On Linux, if a firewall is on, open TCP and UDP port 45831. If the port is taken, another number is shown.
