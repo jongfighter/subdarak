@@ -179,7 +179,10 @@ aside button { margin-left: auto }
   padding: 9px 0;
   border-bottom: 1px solid var(--line);
 }
-.row .quiet.clip { text-align: left; padding-left: 0 }
+.row button.name { white-space: normal; text-align: left; padding-left: 0 }
+.made .name { grid-column: 2 / 5 }
+/* 긴 이름은 자르지 않고 여러 줄로 보인다. */
+.name { overflow-wrap: anywhere; word-break: keep-all }
 .row .status { grid-column: 4; word-break: keep-all; overflow-wrap: anywhere }
 .row .actions { grid-column: 5 }
 .row.dim .name, .status:not(.bad) { color: var(--soft) }

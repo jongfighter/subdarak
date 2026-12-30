@@ -1,5 +1,5 @@
 import { $, ask, error, key, nameOf, state } from './state.js';
-import { button, element, film, languages, nearEnd, options } from './dom.js';
+import { button, element, film, languageName, languages, nearEnd, options } from './dom.js';
 import { ofKind, question, size, titled } from './fetch.js';
 import { drawFilm } from './works.js';
 
@@ -104,24 +104,28 @@ export function drawOrder() {
   orderButton();
 }
 
+// 답을 기다리는 폴더에서는 다시 누르지 못한다.
 function orderButton() {
-  $('#order').disabled = !current?.entries.some(e => !e.box.disabled) || !from.value ||
+  $('#order').textContent = current?.busy ? '영상 찾는 중…' : '자막 만들기';
+  $('#order').disabled = current?.busy || !current?.entries.some(e => !e.box.disabled) || !from.value ||
     !!state.overview.progress.models.unfit;
 }
 
-function child(name) {
-  return current.inside ? current.inside + '/' + name : name;
+function child(name, { inside } = current) {
+  return inside ? inside + '/' + name : name;
 }
 
 function summary() {
   const { entries, more, all } = current;
   const videos = entries.filter(entry => !entry.file.dir);
-  const subs = videos.filter(({ file }) => file.source || file.translated || file.subtitle);
+  // 번역할 말의 자막만 센다.
+  const subs = videos.filter(({ file }) => file.translated);
   const picked = entries.filter(entry => entry.box.checked);
   const dirs = picked.filter(entry => entry.file.dir).length;
   const count = picked.length - dirs;
   const total = videos.length + '편' + (more ? ' 이상' : '');
-  $('#folder header p').textContent = videos.length ? total + ' 가운데 ' + subs.length + '편에 자막이 있습니다' : '';
+  $('#folder header p').textContent = videos.length ?
+    total + ' 가운데 ' + subs.length + '편에 ' + languageName(into.value) + ' 자막이 있습니다' : '';
   const selectable = entries.filter(e => !e.box.disabled).length;
   const marked = picked.length && picked.length === selectable && (!more || all);
   $('#selected').textContent = all && more ? (marked ? '전체 선택' : '일부 제외') :
@@ -159,7 +163,7 @@ function append(file) {
   row.firstElementChild.append(box);
   const entry = { row, box, file, video };
   if (file.dir) {
-    const open = button(file.name, () => openFolder(current.id, video[1]), 'quiet clip');
+    const open = button(file.name, () => openFolder(current.id, video[1]), 'quiet name');
     open.disabled = box.disabled;
     open.title = file.name;
     row.querySelector('.name').replaceWith(open);
@@ -211,6 +215,7 @@ export function openFolder(id, inside = '') {
   };
   list.replaceChildren();
   list.scrollTop = 0;
+  $('#redo').checked = false;
   $('#folder h1').textContent = nameOf(inside || path);
   $('#folder h1').title = inside || path;
   $('#up').hidden = !inside;
@@ -241,6 +246,14 @@ async function refresh(page, skip) {
 
 function refreshAll() {
   for (let skip = 0; skip < current.entries.length; skip += 200) refresh(current, skip);
+}
+
+// 설정에서 돌아왔다. 고른 것은 두고 표시만 다시 읽는다. 위치를 바꾼 폴더는 새로 연다.
+export function returnFolder() {
+  const { path } = state.overview.settings.folders.find(f => f.id === current.id);
+  if (current.path !== path) return openFolder(current.id);
+  summary();
+  refreshAll();
 }
 
 into.onchange = () => {
@@ -277,6 +290,17 @@ async function order() {
     if (answer === 'disk') chooseFolder('models');
     if (answer !== 'yes' || page !== current) return;
   }
+  page.busy = true;
+  orderButton();
+  try {
+    await send(page, used, { todo: steps, redo, from: language, to });
+  } finally {
+    page.busy = false;
+    orderButton();
+  }
+}
+
+async function send(page, used, rest) {
   const marked = page.entries.filter(entry => entry.box.checked);
   let targets = [page.place];
   if (marked.length && !(page.all && page.entries.every(e => e.box.disabled || e.box.checked))) {
@@ -286,10 +310,10 @@ async function order() {
     let more = page.all && page.more;
     while (more) {
       const answer = await browse(page, skip);
-      if (!answer || page !== current) return;
+      if (!answer) return;
       for (const file of answer.list.rows) {
         if (file.dir && !file.can_open) continue;
-        targets.push({ [file.dir ? 'folder' : 'video']: [page.id, child(file.name)] });
+        targets.push({ [file.dir ? 'folder' : 'video']: [page.id, child(file.name, page)] });
       }
       skip += answer.list.rows.length;
       more = answer.list.more;
@@ -298,7 +322,7 @@ async function order() {
   for (const entry of used) {
     if (!entry.using && !await ask({ set: { [entry.kind]: entry.name } })) return;
   }
-  const answer = await ask({ order: { targets, todo: steps, redo, from: language, to } });
+  const answer = await ask({ order: { targets, ...rest } });
   if (!answer) return;
   if (answer.note) error(answer.note, true);
   if (page === current) {

@@ -2,7 +2,7 @@ import { $, error, nameOf, state } from './state.js';
 import { start } from './pcs.js';
 import { button, element, listKeys } from './dom.js';
 import { drawBand, drawKnock } from './band.js';
-import { drawFolder, drawOrder, initOrder, markAll, openFolder, upFolder } from './folder.js';
+import { drawFolder, drawOrder, initOrder, markAll, openFolder, returnFolder, upFolder } from './folder.js';
 import { openQueue, drawQueue } from './works.js';
 import { openPicker } from './picker.js';
 import { closeQuestion, drawFetch } from './fetch.js';
@@ -34,9 +34,10 @@ function drawPreferences() {
   drawInstructions();
 }
 
-// `keep` 이면 폴더 화면을 다시 읽지 않고 고른 영상을 둔다.
+// `keep` 이거나 설정에서 같은 폴더로 돌아오면 고른 영상을 둔다.
 function show(next, id, keep) {
   error();
+  keep ||= page === 'settings' && previous[0] === next && previous[1] === id;
   if (page !== 'picker' && page !== 'settings') previous = [page, folder];
   page = next;
   folder = id;
@@ -48,7 +49,8 @@ function show(next, id, keep) {
   $('nav #' + active)?.classList.add('on');
   drawFetch(page, pick);
   if (page === 'folder') {
-    if (!keep) openFolder(folder);
+    if (keep) returnFolder();
+    else openFolder(folder);
     drawOrder();
   }
   if (section === 'queue') openQueue(page === 'problems');

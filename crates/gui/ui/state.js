@@ -76,6 +76,7 @@ export function update(view) {
   const settings = reconnect || JSON.stringify(old?.settings) !== JSON.stringify(next.settings) ||
     !equalList(old.translate_languages, next.translate_languages) || old.games !== next.games;
   const batches = JSON.stringify(old?.batches) !== JSON.stringify(next.batches);
+  const made = JSON.stringify(old?.made) !== JSON.stringify(next.made);
   Object.assign(state, view, { works, positions, problems, mixed });
-  return { reconnect, settings, changed, reordered, batches };
+  return { reconnect, settings, changed, reordered, batches, made };
 }

@@ -21,7 +21,14 @@ function place(video) {
   return root.includes('\\') ? path.replaceAll('/', '\\') : path;
 }
 
-function reveal(video) {
+// 영상의 전체 경로
+export function fullPath(video) {
+  const folder = place(video);
+  if (!folder) return video[1];
+  return folder.replace(/[\\/]$/, '') + (folder.includes('\\') ? '\\' : '/') + nameOf(video[1]);
+}
+
+export function reveal(video) {
   return button(revealName, () => {
     core.invoke('reveal', { folder: rootOf(video) || '', file: video[1] })
       .catch(reason => error(String(reason)));
@@ -56,7 +63,7 @@ export function drawProblem(row, work) {
 
 export function problemRow(work) {
   const row = element('div', null, 'problem');
-  const name = element('span', nameOf(work.video[1]), 'name clip');
+  const name = element('span', nameOf(work.video[1]), 'name');
   name.title = work.video[1];
   const tools = element('div', null, 'tools');
   // 다른 PC 의 파일은 여기서 열 수 없다.

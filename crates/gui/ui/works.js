@@ -1,6 +1,6 @@
 import { $, key, resting, state, nameOf, translates } from './state.js';
 import { actions, element, film, languageName, nearEnd } from './dom.js';
-import { drawProblem, finished, problemRow } from './problems.js';
+import { drawProblem, finished, fullPath, problemRow, reveal } from './problems.js';
 
 export const verbs = { listen: '전사 중', translate: '번역 중' };
 
@@ -24,8 +24,8 @@ export function percentages(work, file) {
 
 function status(work, file) {
   if (!work) {
-    if (file.translated || file.subtitle) return '자막 있음';
-    return file.source ? '다른 말 자막만 있음' : '';
+    if (file.translated) return '자막 있음';
+    return file.source || file.subtitle ? '다른 말 자막만 있음' : '';
   }
   if (work.state.problem) return work.state.problem;
   if (work.state === 'paused') return '일시정지';
@@ -86,6 +86,26 @@ function arrangeWorks(place) {
   }
 }
 
+// 다른 PC 의 파일은 여기서 열 수 없다.
+function madeRow(video) {
+  const row = film(nameOf(video[1]), fullPath(video));
+  row.classList.add('made');
+  for (const part of row.querySelectorAll('.lanes, .status')) part.remove();
+  if (!state.overview.host) row.querySelector('.actions').append(reveal(video));
+  return row;
+}
+
+function arrangeMade(place) {
+  const made = state.overview.made || [];
+  if (!made.length) return;
+  place('group/made', () => {
+    const node = element('div', null, 'group');
+    node.append(element('span', '최근에 만든 자막'));
+    return node;
+  });
+  for (const video of made) place('made/' + key(video), () => madeRow(video));
+}
+
 // 자막을 다 만들지 못한 것을 먼저, 만들었지만 빈 곳이 있는 것을 나중에 보인다.
 function arrangeProblems(place) {
   const problems = state.overview.works.filter(work => work.state.problem);
@@ -120,7 +140,12 @@ function arrange() {
     return row;
   }
 
-  (problemsOnly ? arrangeProblems : arrangeWorks)(place);
+  if (problemsOnly) arrangeProblems(place);
+  else {
+    arrangeWorks(place);
+    // 긴 목록은 끝까지 내려온 뒤에 잇는다.
+    if (limit >= state.works.size) arrangeMade(place);
+  }
   if (!order.size) {
     place('empty', () => element('p', problemsOnly ? '문제가 없습니다' : '할 일이 없습니다'));
   }
@@ -142,9 +167,10 @@ export function drawQueue(delta) {
   const { stop, progress } = state.overview;
   // 이 PC 가 쉬어도 도와주는 PC 는 일한다.
   const halted = stop || resting(state.overview) && !progress.helpers.some(helper => helper.now);
+  const left = state.works.size - state.problems;
   $('#queue header p').textContent = problemsOnly ? '이유를 보고 다시 시도하거나 목록에서 빼세요' :
-    halted ? '멈춰 있습니다' : '위에서부터 차례로 합니다';
-  if (delta.batches || delta.reordered) arrange();
+    halted ? '멈춰 있습니다' : left ? '위에서부터 차례로 합니다' : '';
+  if (delta.batches || delta.reordered || delta.made) arrange();
   for (const id of delta.changed) {
     if (rows.has(id) && state.works.has(id)) {
       (problemsOnly ? drawProblem : drawFilm)(rows.get(id), state.works.get(id));

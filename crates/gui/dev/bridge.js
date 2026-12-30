@@ -4,6 +4,8 @@
 // AI: 그냥 두면 쓰는 것만 받아 둔 8GB PC, unfit 안 되는 PC, missing 하나도 없음, nospace 자리 모자람,
 // partial 받는 중, failed 받기 실패, stopped 받기를 그만둠, all 다 받아 둔 16GB PC.
 // 이름을 적어 더하기: 'nobody/...' 는 안 되고 'slow/...' 는 계속 찾는 중, 그 밖에는 카드가 생긴다.
+// 하는 일: made 최근에 만든 자막, done 남은 일 없음, untranslated 번역이 빠진 영상.
+// long 아주 긴 이름, slow "자막 만들기"의 답이 늦다.
 const flags = new Set(location.hash.slice(1).split(','));
 const has = flag => flags.has(flag);
 const folder = (id, path) => ({ id, path });
@@ -17,8 +19,14 @@ const films = [
   ...[3, 4, 5].map(n => movie(walk(n))),
   movie('夜の図書館 第一話 旅のはじまり.mp4', true), movie('夜の図書館 第二話.mp4'),
   movie(sea(7), true), movie(sea(8)), movie('여행 기록 2026-08.mp4'),
-  movie('연못.mp4'), movie('나들이.mp4'),
+  movie('연못.mp4'), { ...movie('나들이.mp4'), subtitle: true },
 ];
+const long = '여름 여행 둘째 날 아침부터 해 질 때까지 바닷가를 천천히 걸으며 찍은 것을 다시 저장한 영상.mp4';
+const joined = '2026-08-03_바닷가마을_아침산책_원본_다시저장_마지막_정말마지막_4K_60fps_stereo_backup.mp4';
+if (has('long')) {
+  films.unshift(directory('여름에 다녀온 바닷가와 산책길 영상을 날짜와 장소별로 모두 모아 둔 폴더'),
+    movie(long, true, true), movie(joined, true));
+}
 if (has('many')) {
   for (let i = 0; i < 3000; i++) films.push(movie('영상 ' + i + '.mp4'));
 }
@@ -127,6 +135,25 @@ const overview = {
   translate_languages: ['ko', 'en'],
   games: true,
 };
+if (has('long')) {
+  works.splice(1, 0, work(long), work(joined, 1, { problem: '소리가 없는 영상입니다' }, ['retry', 'skip']));
+}
+if (has('untranslated')) {
+  works.unshift({
+    ...work(sea(1), 1, { problem: '번역하지 못한 대사가 3줄 있습니다 (12분, 35분)' }, ['skip']),
+    done: ['listen', 'translate'],
+  });
+}
+if (has('made')) {
+  overview.made = [
+    ...has('long') ? [[1, long], [1, joined]] : [],
+    [1, walk(2)], [1, walk(1)], [4, '영상/드라마/바닷가 마을/' + sea(1)], [2, '바닷가 마을/' + sea(5)],
+  ];
+}
+if (has('done')) {
+  works.length = overview.batches.length = 0;
+  overview.progress = { now: null, loaded: null, left_seconds: null, models };
+}
 if (has('missing') || has('nospace') || has('unfit')) {
   works.length = overview.batches.length = 0;
   overview.progress = { now: null, loaded: null, left_seconds: null, models };
@@ -217,6 +244,7 @@ window.__TAURI__ = {
       }
       const r = args.request;
       requests.push(r);
+      if (r.order && has('slow')) await new Promise(done => setTimeout(done, 4000));
       if (r.add_model) {
         await new Promise(done => setTimeout(done, 300));
         if (r.add_model.startsWith('nobody/')) throw '그런 모델이 없습니다';
